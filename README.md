@@ -18,139 +18,92 @@ O projeto foi desenvolvido com arquitetura modular, tipagem forte, integração 
 
 Principais objetivos
 
-Criar e organizar tarefas rapidamente
-
-Acompanhar progresso e prioridades
-
-Trabalhar com subtarefas
-
-Manter uma experiência visual premium
-
-Separar UI, estado e comunicação com a API
-
-Facilitar manutenção e evolução do produto
+- Criar e organizar tarefas rapidamente
+- Acompanhar progresso e prioridades
+- Trabalhar com subtarefas
+- Manter uma experiência visual premium
+- Separar UI, estado e comunicação com a API
+- Facilitar manutenção e evolução do produto
 
 🚀 Funcionalidades
 
 Autenticação
 
-Cadastro de usuário
-
-Login
-
-Persistência de sessão
-
-Token armazenado com expo-secure-store
-
-Rotas protegidas
-
-Tratamento automático de sessão expirada
-
-Logout com limpeza do estado global
+- Cadastro de usuário
+- Login
+- Persistência de sessão
+- Token armazenado com expo-secure-store
+- Rotas protegidas
+- Tratamento automático de sessão expirada
+- Logout com limpeza do estado global
 
 Tarefas
 
-Criar tarefa
-
-Listar tarefas
-
-Visualizar detalhes
-
-Editar tarefa
-
-Excluir tarefa
-
-Concluir tarefa
-
-Alterar status
-
-Alterar prioridade
-
-Definir data de vencimento
-
-Pull-to-refresh
-
-Loading, empty e error states
+- Criar tarefa
+- Listar tarefas
+- Visualizar detalhes
+- Editar tarefa
+- Excluir tarefa
+- Concluir tarefa
+- Alterar status
+- Alterar prioridade
+- Definir data de vencimento
+- Pull-to-refresh
+- Loading, empty e error states
 
 Subtarefas
 
-Criar subtarefa
-
-Marcar/desmarcar subtarefa
-
-Excluir subtarefa
-
-Progresso calculado a partir das subtarefas
+- Criar subtarefa
+- Marcar/desmarcar subtarefa
+- Excluir subtarefa
+- Progresso calculado a partir das subtarefas
 
 Dashboard
 
-Saudação personalizada
-
-Data atual
-
-Avatar
-
-Estatísticas reais
-
-Indicador de produtividade
-
-Filtros temporais
-
-Acesso rápido à criação de tarefa
+- Saudação personalizada
+- Data atual
+- Avatar
+- Estatísticas reais
+- Indicador de produtividade
+- Filtros temporais
+- Acesso rápido à criação de tarefa
 
 Filtros
 
 Filtros suportados diretamente pela API:
 
-Status
-
-Prioridade
+- Status
+- Prioridade
 
 Filtros temporais derivados localmente:
 
-Recently
-
-Today
-
-Upcoming
-
-Later
+- Recently
+- Today
+- Upcoming
+- Later
 
 Perfil
 
-Visualizar perfil
-
-Editar nome
-
-Editar e-mail
-
-Atualizar senha
-
-Logout seguro
+- Visualizar perfil
+- Editar nome
+- Editar e-mail
+- Atualizar senha
+- Logout seguro
 
 🎨 Identidade visual
 
 O TaskFlow segue uma direção Premium Productivity / Modern Task Manager:
 
-Fundo neutro claro
-
-Cards brancos
-
-Azul como cor primária
-
-Amarelo/laranja como destaque
-
-Tipografia escura
-
-Bordas arredondadas
-
-Sombras suaves
-
-Componentes touch-friendly
-
-Hierarquia visual clara
-
-Animações discretas
+- Fundo neutro claro
+- Cards brancos
+- Azul como cor primária
+- Amarelo/laranja como destaque
+- Tipografia escura
+- Bordas arredondadas
+- Sombras suaves
+- Componentes touch-friendly
+- Hierarquia visual clara
+- Animações discretas
 
 O Design System está centralizado em:
 
@@ -163,114 +116,70 @@ src/constants/
 
 🧱 Stack
 
-Tecnologia
-
-Uso
-
-React Native
-
-Interface mobile
-
-Expo
-
-Plataforma de desenvolvimento
-
-TypeScript
-
-Tipagem estática
-
-Expo Router
-
-Navegação e rotas protegidas
-
-Zustand
-
-Estado global
-
-Axios
-
-Cliente HTTP
-
-Expo SecureStore
-
-Persistência segura do token
-
-React Hooks
-
-Estado e ciclo de vida
-
-StyleSheet
-
-Estilos nativos
-
-React Native Animated
-
-Animações leves
-
-DateTimePicker
-
-Seleção de datas
+| Tecnologia | Uso |
+| --- | --- |
+| React Native | Interface mobile |
+| Expo | Plataforma de desenvolvimento |
+| TypeScript | Tipagem estática |
+| Expo Router | Navegação e rotas protegidas |
+| Zustand | Estado global |
+| Axios | Cliente HTTP |
+| Expo SecureStore | Persistência segura do token |
+| React Hooks | Estado e ciclo de vida |
+| StyleSheet | Estilos nativos |
+| React Native Animated | Animações leves |
+| DateTimePicker | Seleção de datas |
 
 Princípios
 
-Clean Code
-
-SOLID quando aplicável
-
-DRY
-
-Single Responsibility
-
-Componentização
-
-Tipagem forte
-
-Zero any
-
-Sem @ts-ignore
-
-Services centralizados
-
-Erros normalizados
-
-Nenhum endpoint inventado
+- Clean Code
+- SOLID quando aplicável
+- DRY
+- Single Responsibility
+- Componentização
+- Tipagem forte
+- Zero any
+- Sem @ts-ignore
+- Services centralizados
+- Erros normalizados
+- Nenhum endpoint inventado
 
 📁 Estrutura
 
 TaskFlow-App/
 ├── app/
-│ ├── \_layout.tsx
-│ ├── index.tsx
-│ ├── +not-found.tsx
-│ │
-│ ├── (auth)/
-│ │ ├── \_layout.tsx
-│ │ ├── login.tsx
-│ │ └── register.tsx
-│ │
-│ ├── (tabs)/
-│ │ ├── \_layout.tsx
-│ │ ├── index.tsx
-│ │ ├── tasks.tsx
-│ │ └── profile.tsx
-│ │
-│ ├── tasks/
-│ │ ├── create.tsx
-│ │ ├── [id].tsx
-│ │ └── edit/
-│ │ └── [id].tsx
-│ │
-│ └── profile/
-│ └── edit.tsx
+│   ├── _layout.tsx
+│   ├── index.tsx
+│   ├── +not-found.tsx
+│   │
+│   ├── (auth)/
+│   │   ├── _layout.tsx
+│   │   ├── login.tsx
+│   │   └── register.tsx
+│   │
+│   ├── (tabs)/
+│   │   ├── _layout.tsx
+│   │   ├── index.tsx
+│   │   ├── tasks.tsx
+│   │   └── profile.tsx
+│   │
+│   ├── tasks/
+│   │   ├── create.tsx
+│   │   ├── [id].tsx
+│   │   └── edit/
+│   │   └── [id].tsx
+│   │
+│   └── profile/
+│       └── edit.tsx
 │
 ├── src/
-│ ├── components/
-│ ├── constants/
-│ ├── hooks/
-│ ├── services/
-│ ├── stores/
-│ ├── types/
-│ └── utils/
+│   ├── components/
+│   ├── constants/
+│   ├── hooks/
+│   ├── services/
+│   ├── stores/
+│   ├── types/
+│   └── utils/
 │
 ├── assets/
 ├── .env.example
@@ -296,17 +205,12 @@ TaskFlow REST API
 
 Responsabilidades
 
-Screens — composição de telas, interação e navegação.
-
-Components — UI reutilizável.
-
-Stores — estado global e coordenação das operações.
-
-Services — comunicação HTTP.
-
-Types — contratos da aplicação e da API.
-
-Utils — validação, datas, formatação e regras puras.
+- Screens — composição de telas, interação e navegação.
+- Components — UI reutilizável.
+- Stores — estado global e coordenação das operações.
+- Services — comunicação HTTP.
+- Types — contratos da aplicação e da API.
+- Utils — validação, datas, formatação e regras puras.
 
 🔐 Autenticação
 
@@ -358,33 +262,33 @@ EXPO_PUBLIC_API_URL=https://task-api-9vu0.onrender.com
 
 Auth
 
-POST /api/v1/auth/register
-POST /api/v1/auth/login
+- POST /api/v1/auth/register
+- POST /api/v1/auth/login
 
 User
 
-GET /api/v1/users/profile
-PUT /api/v1/users/profile
+- GET /api/v1/users/profile
+- PUT /api/v1/users/profile
 
 Tasks
 
-POST /api/v1/tasks
-GET /api/v1/tasks
-GET /api/v1/tasks/{id}
-PUT /api/v1/tasks/{id}
-DELETE /api/v1/tasks/{id}
-PATCH /api/v1/tasks/{id}/complete
+- POST /api/v1/tasks
+- GET /api/v1/tasks
+- GET /api/v1/tasks/{id}
+- PUT /api/v1/tasks/{id}
+- DELETE /api/v1/tasks/{id}
+- PATCH /api/v1/tasks/{id}/complete
 
 Filters
 
-GET /api/v1/tasks/status/{status}
-GET /api/v1/tasks/priority/{priority}
+- GET /api/v1/tasks/status/{status}
+- GET /api/v1/tasks/priority/{priority}
 
 Subtasks
 
-POST /api/v1/tasks/{id}/subtasks
-PATCH /api/v1/tasks/{taskId}/subtasks/{subtaskId}/toggle
-DELETE /api/v1/tasks/{taskId}/subtasks/{subtaskId}
+- POST /api/v1/tasks/{id}/subtasks
+- PATCH /api/v1/tasks/{taskId}/subtasks/{subtaskId}/toggle
+- DELETE /api/v1/tasks/{taskId}/subtasks/{subtaskId}
 
 O aplicativo utiliza exclusivamente os endpoints documentados.
 
@@ -424,15 +328,11 @@ subtasks: Subtask[];
 
 Requisitos
 
-Node.js
-
-npm
-
-Expo
-
-Android Studio para Android
-
-Xcode para iOS/macOS
+- Node.js
+- npm
+- Expo
+- Android Studio (para Android)
+- Xcode (para iOS/macOS)
 
 1. Clonar
 
@@ -445,11 +345,13 @@ npm install
 
 3. Configurar ambiente
 
-Crie .env:
+Crie um arquivo .env com base no .env.example:
 
 EXPO_PUBLIC_API_URL=https://task-api-9vu0.onrender.com
 
-Ou copie .env.example.
+Ou copie o exemplo:
+
+cp .env.example .env
 
 4. Validar Expo
 
@@ -487,6 +389,10 @@ Ou:
 
 npx expo run:ios
 
+🌐 Web
+
+npx expo start --web
+
 🧪 Quality Checks
 
 Antes de abrir um Pull Request:
@@ -514,20 +420,11 @@ A API não fornece um percentual de progresso diretamente.
 
 O TaskFlow deriva o progresso a partir dos dados disponíveis:
 
-COMPLETED
-→ 100%
-
-PENDING
-→ 0%
-
-CANCELLED
-→ 0%
-
-IN_PROGRESS + subtasks
-→ completed / total × 100
-
-IN_PROGRESS sem subtasks
-→ 0%
+- COMPLETED → 100%
+- PENDING → 0%
+- CANCELLED → 0%
+- IN_PROGRESS + subtasks → completed / total × 100
+- IN_PROGRESS sem subtasks → 0%
 
 Assim, o dashboard não depende de números mockados.
 
@@ -539,61 +436,43 @@ src/utils/api-error.ts
 
 A interface evita mostrar mensagens como:
 
-AxiosError
-Request failed with status code 400
-Network Error
+- AxiosError
+- Request failed with status code 400
+- Network Error
 
 ♿ Acessibilidade
 
 Os principais controles utilizam:
 
-accessibilityRole
-
-accessibilityLabel
-
-accessibilityState
-
-estados de loading/busy
-
-estado de checkbox
-
-anúncios de erro
-
-áreas de toque adequadas
+- accessibilityRole
+- accessibilityLabel
+- accessibilityState
+- estados de loading/busy
+- estado de checkbox
+- anúncios de erro
+- áreas de toque adequadas
 
 ⚡ Performance
 
-FlatList para listas
-
-Zustand selectors
-
-Estado derivado em selectors/utils
-
-Componentes pequenos e especializados
-
-Requests centralizados
-
-Prevenção de múltiplos submits
-
-Animações leves
-
-Skeleton loading
-
-Evita useMemo/useCallback sem benefício real
+- FlatList para listas
+- Zustand selectors
+- Estado derivado em selectors/utils
+- Componentes pequenos e especializados
+- Requests centralizados
+- Prevenção de múltiplos submits
+- Animações leves
+- Skeleton loading
+- Evita useMemo/useCallback sem benefício real
 
 🔒 Segurança
 
 O projeto não utiliza:
 
-Tokens hardcoded
-
-Senhas hardcoded
-
-Logs de credenciais
-
-Secrets no código
-
-Endpoints inventados
+- Tokens hardcoded
+- Senhas hardcoded
+- Logs de credenciais
+- Secrets no código
+- Endpoints inventados
 
 O token é armazenado através do expo-secure-store.
 
@@ -611,56 +490,43 @@ npx expo start -c
 
 Possíveis evoluções:
 
-Busca de tarefas
-
-Calendário
-
-Notificações
-
-Tarefas recorrentes
-
-Categorias e tags
-
-Ordenação drag-and-drop
-
-Dark mode
-
-Cache offline
-
-Analytics
-
-Colaboração em equipe
-
-Push notifications
-
-Builds de produção com EAS
+- Busca de tarefas
+- Calendário
+- Notificações
+- Tarefas recorrentes
+- Categorias e tags
+- Ordenação drag-and-drop
+- Dark mode
+- Cache offline
+- Analytics
+- Colaboração em equipe
+- Push notifications
+- Builds de produção com EAS
 
 Essas funcionalidades dependem de suporte adicional do backend quando necessário.
 
 🤝 Contribuindo
 
-Crie um fork
-
-Crie uma branch
+1. Crie um fork
+2. Crie uma branch
 
 git checkout -b feature/minha-feature
 
-Implemente a mudança
-
-Rode:
+3. Implemente a mudança
+4. Rode:
 
 npx tsc --noEmit
 npx expo-doctor
 
-Faça commit:
+5. Faça commit:
 
 git commit -m "feat: minha feature"
 
-Faça push:
+6. Faça push:
 
 git push origin feature/minha-feature
 
-Abra um Pull Request.
+7. Abra um Pull Request.
 
 <p align="center">
   Built with React Native, Expo and TypeScript.
