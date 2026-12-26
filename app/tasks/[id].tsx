@@ -31,7 +31,7 @@ import { AddSubtaskModal } from "@/components/tasks/AddSubtaskModal";
 import { SubtaskItem } from "@/components/tasks/SubtaskItem";
 import type { Subtask, Task } from "@/types/task";
 
-import { formatDate, formatDateTime } from "@/utils/date";
+import { formatDateTime } from "@/utils/date";
 import { getTaskProgress, getProgressDescription } from "@/utils/task-progress";
 
 export default function TaskDetailsScreen(): React.JSX.Element {
@@ -278,13 +278,13 @@ export default function TaskDetailsScreen(): React.JSX.Element {
         </View>
 
         <View style={styles.infoCard}>
-          <InfoRow label={t("Due date")} value={formatDate(task.dueDate)} />
+          <InfoRow label={t("Due date")} value={task.dueDate ? formatDateTime(task.dueDate) : t("No due date")} />
 
           <InfoRow label={t("Created")} value={formatDateTime(task.createdAt)} />
 
           <InfoRow
             label={t("Last updated")}
-            value={formatDateTime(task.updatedAt)}
+            value={task.updatedAt ? formatDateTime(task.updatedAt) : "—"}
           />
         </View>
 

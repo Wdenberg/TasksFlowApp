@@ -12,12 +12,12 @@ export interface Subtask {
 export interface Task {
   id: string;
   title: string;
-  description: string;
+  description: string | null;
   status: TaskStatus;
   priority: TaskPriority;
-  dueDate: string;
+  dueDate: string | null;
   createdAt: string;
-  updatedAt: string;
+  updatedAt: string | null;
   subtasks: Subtask[];
 }
 
@@ -25,7 +25,7 @@ export interface CreateTaskRequest {
   title: string;
   description: string;
   priority: TaskPriority;
-  dueDate: string;
+  dueDate: string | null;
 }
 
 export interface UpdateTaskRequest {
@@ -33,7 +33,7 @@ export interface UpdateTaskRequest {
   description: string;
   status: TaskStatus;
   priority: TaskPriority;
-  dueDate: string;
+  dueDate?: string;
 }
 
 export interface CreateSubtaskRequest {

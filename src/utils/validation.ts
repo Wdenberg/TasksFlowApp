@@ -94,8 +94,9 @@ export const validateEmail = (email: string): ValidationResult => {
   };
 };
 
-export const validateDueDate = (dueDate: string): ValidationResult => {
-  const timestamp = Date.parse(dueDate);
+export const validateDueDate = (dueDate: Date | null): ValidationResult => {
+  if (!dueDate) return { isValid: true };
+  const timestamp = dueDate.getTime();
 
   if (Number.isNaN(timestamp)) {
     return {
@@ -104,9 +105,11 @@ export const validateDueDate = (dueDate: string): ValidationResult => {
     };
   }
 
-  return {
-    isValid: true,
-  };
+  if (timestamp < Date.now()) {
+    return { isValid: false, message: t("The due date must be in the present or future.") };
+  }
+
+  return { isValid: true };
 };
 
 export const validateRequiredText = (

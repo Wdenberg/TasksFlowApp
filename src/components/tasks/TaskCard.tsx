@@ -50,7 +50,7 @@ export function TaskCard({ task, onPress }: TaskCardProps): React.JSX.Element {
       ) : null}
 
       <View style={styles.metaRow}>
-        <Text style={styles.dueDate}>{t("Due")} {formatDate(task.dueDate)}</Text>
+        <Text style={styles.dueDate}>{task.dueDate ? `${t("Due")} ${formatDate(task.dueDate)}` : t("No due date")}</Text>
 
         <Text style={styles.subtasks}>
           {task.subtasks.length}{" "}

@@ -164,6 +164,7 @@ export default function RootLayout(): React.JSX.Element {
           <Stack.Protected guard={isAuthenticated}>
             <Stack.Screen name="(tabs)" />
             <Stack.Screen name="profile/edit" />
+            <Stack.Screen name="profile/devices" />
           </Stack.Protected>
         </Stack>
       )}

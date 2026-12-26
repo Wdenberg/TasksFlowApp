@@ -22,14 +22,6 @@ export const getApiError = (error: unknown): ApiErrorInfo => {
     };
   }
 
-  if (statusCode === 401 && error.config?.url === "/api/v1/users/profile") {
-    return { message: t("The server did not recognize the session cookie. Sign in again."), statusCode };
-  }
-
-  if (statusCode === 401 && error.config?.url === "/api/v1/auth/refresh") {
-    return { message: t("Your session expired. Sign in again."), statusCode };
-  }
-
   if (!error.response) {
     return {
       message: t("Could not connect to the server. Check your internet connection."),
@@ -57,6 +49,16 @@ export const getApiError = (error: unknown): ApiErrorInfo => {
     };
   }
 
+  // The API reports an email that is already registered as a 400 without a body.
+  if (statusCode === 400 && !responseData &&
+      (error.config?.url === "/api/v1/auth/register" || error.config?.url === "/api/v1/users/profile")) {
+    return { message: t("This email is already in use."), statusCode };
+  }
+
+  if (typeof responseData?.detail === "string") {
+    return { message: responseData.detail, statusCode };
+  }
+
   if (typeof responseData?.message === "string") {
     return {
       message: responseData.message,
@@ -64,11 +66,9 @@ export const getApiError = (error: unknown): ApiErrorInfo => {
     };
   }
 
-  if (Array.isArray(responseData?.message)) {
-    return {
-      message: responseData.message.join(" "),
-      statusCode,
-    };
+  if (responseData?.message && typeof responseData.message === "object") {
+    const messages = Object.values(responseData.message).filter(value => typeof value === "string");
+    if (messages.length) return { message: messages.join(" "), statusCode };
   }
 
   if (typeof responseData?.error === "string") {

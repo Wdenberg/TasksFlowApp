@@ -1,5 +1,4 @@
 import { LoadingState } from "@/components/ui/LoadingState";
-import { localDueDate } from "@/utils/date";
 import { t, useLocale } from "@/i18n";
 import { useEffect, useState } from "react";
 import {
@@ -63,7 +62,7 @@ export default function EditTaskScreen(): React.JSX.Element {
 
   const [status, setStatus] = useState<TaskStatus>("PENDING");
 
-  const [dueDate, setDueDate] = useState<Date>(new Date());
+  const [dueDate, setDueDate] = useState<Date | null>(null);
 
   const [initialized, setInitialized] = useState(false);
 
@@ -91,10 +90,10 @@ export default function EditTaskScreen(): React.JSX.Element {
     }
 
     setTitle(task.title);
-    setDescription(task.description);
+    setDescription(task.description ?? "");
     setPriority(task.priority);
     setStatus(task.status);
-    setDueDate(new Date(task.dueDate));
+    setDueDate(task.dueDate ? new Date(task.dueDate) : null);
 
     setInitialized(true);
   }, [id, initialized, task]);
@@ -113,9 +112,9 @@ export default function EditTaskScreen(): React.JSX.Element {
 
     const descriptionValidation = validateTaskDescription(description);
 
-    const dueDateValue = localDueDate(dueDate);
-
-    const dueDateValidation = validateDueDate(dueDateValue);
+    // PUT preserves an omitted deadline, including expired and sub-millisecond instants.
+    const dateChanged = dueDate?.getTime() !== (task.dueDate ? Date.parse(task.dueDate) : undefined);
+    const dueDateValidation = validateDueDate(dateChanged ? dueDate : null);
 
     let hasError = false;
 
@@ -143,7 +142,7 @@ export default function EditTaskScreen(): React.JSX.Element {
       description: description.trim(),
       status,
       priority,
-      dueDate: dueDateValue,
+      ...(dateChanged && dueDate && { dueDate: dueDate.toISOString() }),
     });
 
     if (success) {
@@ -249,6 +248,7 @@ export default function EditTaskScreen(): React.JSX.Element {
 
             <DatePicker
               value={dueDate}
+              minimumDate={new Date()}
               onChange={setDueDate}
               disabled={isMutating}
               error={dueDateError}

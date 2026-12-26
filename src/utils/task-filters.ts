@@ -39,7 +39,7 @@ export const filterTasksByPeriod = (
 
   if (period === "TODAY") {
     return tasks.filter((task) => {
-      const dueDate = new Date(task.dueDate);
+      const dueDate = new Date(task.dueDate ?? NaN);
 
       return dueDate >= todayStart && dueDate <= todayEnd;
     });
@@ -59,7 +59,7 @@ export const filterTasksByPeriod = (
     const upcomingLimit = addDays(todayEnd, 7);
 
     return tasks.filter((task) => {
-      const dueDate = new Date(task.dueDate);
+      const dueDate = new Date(task.dueDate ?? NaN);
 
       return dueDate > todayEnd && dueDate <= upcomingLimit;
     });
@@ -68,7 +68,7 @@ export const filterTasksByPeriod = (
   const laterLimit = addDays(todayEnd, 7);
 
   return tasks.filter((task) => {
-    const dueDate = new Date(task.dueDate);
+    const dueDate = new Date(task.dueDate ?? NaN);
 
     return dueDate > laterLimit;
   });

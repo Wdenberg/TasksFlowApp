@@ -32,7 +32,7 @@ Autenticação
 - Cadastro de usuário
 - Login
 - Persistência de sessão
-- Token armazenado com expo-secure-store
+- Token de acesso em memória e renovação por cookie HttpOnly
 - Rotas protegidas
 - Tratamento automático de sessão expirada
 - Logout com limpeza do estado global
@@ -84,7 +84,8 @@ Filtros temporais derivados localmente:
 
 Perfil
 
-- Visualizar perfil
+- Visualizar perfil e gerenciar foto JPEG ou PNG de até 15 MB
+- Consultar dispositivos e encerrar sessões
 - Editar nome
 - Editar e-mail
 - Atualizar senha
@@ -124,7 +125,7 @@ src/constants/
 | Expo Router | Navegação e rotas protegidas |
 | Zustand | Estado global |
 | Axios | Cliente HTTP |
-| Expo SecureStore | Persistência segura do token |
+| Expo SecureStore | Endereço da API da sessão no dispositivo |
 | React Hooks | Estado e ciclo de vida |
 | StyleSheet | Estilos nativos |
 | React Native Animated | Animações leves |
@@ -214,41 +215,11 @@ Responsabilidades
 
 🔐 Autenticação
 
-Fluxo de login:
+O login retorna um token de acesso Bearer e o identificador da sessão. O app mantém ambos em memória. O cookie HttpOnly permite renovar a sessão ao reabrir o app. O SecureStore no dispositivo e o armazenamento do navegador na web guardam apenas o endereço da API utilizado no login.
 
-Login
-↓
-POST /api/v1/auth/login
-↓
-Token
-↓
-SecureStore
-↓
-Zustand
-↓
-Protected Routes
+As operações de escrita enviam o cabeçalho CSRF fornecido pela API. Quando uma requisição protegida recebe 401, o app agrupa as renovações simultâneas e repete a requisição uma vez. Se a API recusar o refresh com 401, o app encerra a sessão local e pede novo login.
 
-As requisições autenticadas usam:
-
-Authorization: Bearer TOKEN
-
-Tokens e senhas não são logados nem hardcoded.
-
-Sessão expirada
-
-Ao receber 401 Unauthorized:
-
-401
-↓
-remove token
-↓
-clear user state
-↓
-clear task state
-↓
-isAuthenticated = false
-↓
-Login
+Os prazos de tarefas são enviados em ISO 8601 com fuso explícito. Telas, filtros por dia e lembretes usam o instante retornado pela API e o calendário local do dispositivo.
 
 🌐 API
 
@@ -264,11 +235,18 @@ Auth
 
 - POST /api/v1/auth/register
 - POST /api/v1/auth/login
+- GET /api/v1/auth/csrf
+- POST /api/v1/auth/refresh
+- POST /api/v1/auth/logout
+- POST /api/v1/auth/logout-all
+- GET /api/v1/auth/devices
+- DELETE /api/v1/auth/devices/{id}
 
 User
 
 - GET /api/v1/users/profile
 - PUT /api/v1/users/profile
+- GET, POST, PUT e DELETE /api/v1/users/profile/photo
 
 Tasks
 
@@ -310,17 +288,18 @@ export interface Subtask {
 id: string;
 title: string;
 completed: boolean;
+createdAt?: string;
 }
 
 export interface Task {
 id: string;
 title: string;
-description: string;
+description: string | null;
 status: TaskStatus;
 priority: TaskPriority;
-dueDate: string;
+dueDate: string | null;
 createdAt: string;
-updatedAt: string;
+updatedAt: string | null;
 subtasks: Subtask[];
 }
 
@@ -474,7 +453,7 @@ O projeto não utiliza:
 - Secrets no código
 - Endpoints inventados
 
-O token é armazenado através do expo-secure-store.
+O token de acesso permanece em memória.
 
 🖼️ Identidade do app
 

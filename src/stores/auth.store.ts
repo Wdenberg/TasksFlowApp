@@ -20,7 +20,7 @@ interface AuthState {
   initialize: () => Promise<void>;
   login: (data: LoginRequest) => Promise<boolean>;
   register: (data: RegisterRequest) => Promise<boolean>;
-  logout: () => Promise<void>;
+  logout: (allDevices?: boolean) => Promise<boolean>;
   clearError: () => void;
   handleSessionExpired: () => void;
 }
@@ -117,26 +117,22 @@ export const useAuthStore = create<AuthState>((set) => ({
     }
   },
 
-  logout: async (): Promise<void> => {
-    void syncReminders(null, []);
+  logout: async (allDevices = false): Promise<boolean> => {
+    set({ isLoading: true, error: null });
     try {
-      set({
-        isLoading: true,
-        error: null,
-      });
-
-      await withWriting(authService.logout());
-    } catch {
+      await withWriting(allDevices ? authService.logoutAll() : authService.logout());
+    } catch (error) {
+      if (allDevices) {
+        set({ error: getApiError(error).message, isLoading: false });
+        return false;
+      }
       set({ error: t("Could not confirm sign-out with the server.") });
-    } finally {
-      useTaskStore.getState().clearTasks();
-      useUserStore.getState().clearProfile();
-
-      set({
-        isAuthenticated: false,
-        isLoading: false,
-      });
     }
+    void syncReminders(null, []);
+    useTaskStore.getState().clearTasks();
+    useUserStore.getState().clearProfile();
+    set({ isAuthenticated: false, isLoading: false });
+    return true;
   },
   handleSessionExpired: (): void => {
     void syncReminders(null, []);

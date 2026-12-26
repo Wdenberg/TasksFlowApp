@@ -1,6 +1,7 @@
 export interface ApiErrorResponse {
-  message?: string | string[];
+  message?: string | string[] | Record<string, string>;
   error?: string;
+  detail?: string;
   statusCode?: number;
 }
 

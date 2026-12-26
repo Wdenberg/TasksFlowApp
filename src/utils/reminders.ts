@@ -32,7 +32,7 @@ export function planReminders(tasks: Task[], previous: ReminderHistory, now: num
 
   for (const task of tasks) {
     if (task.status === "COMPLETED" || task.status === "CANCELLED") continue;
-    const due = Date.parse(task.dueDate);
+    const due = Date.parse(task.dueDate ?? "");
     if (due > now) {
       add({
         id: "task-" + task.id,

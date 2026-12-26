@@ -8,9 +8,7 @@ import {
   Text,
   View,
 } from "react-native";
-import DateTimePicker, {
-  type DateTimePickerEvent,
-} from "@react-native-community/datetimepicker";
+import DateTimePicker from "@react-native-community/datetimepicker";
 
 import { colors } from "@/constants/colors";
 import { radius } from "@/constants/radius";
@@ -20,11 +18,15 @@ import { fontWeights, typography } from "@/constants/typography";
 import { formatDate } from "@/utils/date";
 
 interface DatePickerProps {
-  value: Date;
+  value: Date | null;
   onChange: (date: Date) => void;
   minimumDate?: Date;
   disabled?: boolean;
   error?: string;
+}
+
+function localDay(date: Date) {
+  return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, "0"), String(date.getDate()).padStart(2, "0")].join("-");
 }
 
 export function DatePicker({
@@ -36,11 +38,18 @@ export function DatePicker({
 }: DatePickerProps): React.JSX.Element {
   useLocale();
   const [visible, setVisible] = useState(false);
-  const [temporaryDate, setTemporaryDate] = useState(value);
+  const initialDate = value ?? new Date(new Date().setHours(23, 59, 59, 999));
+  const [temporaryDate, setTemporaryDate] = useState(initialDate);
+
+  function selectDay(day: Date) {
+    const result = new Date(initialDate);
+    result.setFullYear(day.getFullYear(), day.getMonth(), day.getDate());
+    onChange(result);
+  }
 
   const handleAndroidChange = (date?: Date): void => {
     if (date) {
-      onChange(date);
+      selectDay(date);
     }
     setVisible(false);
   };
@@ -56,19 +65,33 @@ export function DatePicker({
       return;
     }
 
-    setTemporaryDate(value);
+    setTemporaryDate(initialDate);
     setVisible(true);
   };
 
   const confirmIOSDate = (): void => {
-    onChange(temporaryDate);
+    selectDay(temporaryDate);
     setVisible(false);
   };
 
   const cancelIOSDate = (): void => {
-    setTemporaryDate(value);
+    setTemporaryDate(initialDate);
     setVisible(false);
   };
+
+  if (Platform.OS === "web") {
+    return (
+      <View style={styles.container}>
+        <input type="date" aria-label={t("Select due date")} disabled={disabled}
+          value={value ? localDay(value) : ""} min={minimumDate && localDay(minimumDate)}
+          onChange={event => {
+            const day = event.currentTarget.value;
+            if (day) selectDay(new Date(day + "T12:00:00"));
+          }} style={{ padding: 14, borderRadius: 12, border: "1px solid " + colors.border }} />
+        {error && <Text accessibilityRole="alert" style={styles.error}>{error}</Text>}
+      </View>
+    );
+  }
 
   return (
     <View style={styles.container}>
@@ -90,7 +113,7 @@ export function DatePicker({
         <View>
           <Text style={styles.caption}>{t("Due date")}</Text>
 
-          <Text style={styles.value}>{formatDate(value.toISOString())}</Text>
+          <Text style={styles.value}>{value ? formatDate(value.toISOString()) : t("No due date")}</Text>
         </View>
 
         <Text style={styles.icon}>📅</Text>
@@ -104,7 +127,7 @@ export function DatePicker({
 
       {visible && Platform.OS === "android" ? (
         <DateTimePicker
-          value={value}
+          value={initialDate}
           mode="date"
           display="default"
           minimumDate={minimumDate}

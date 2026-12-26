@@ -1,4 +1,3 @@
-import { localDueDate } from "@/utils/date";
 import { t, useLocale } from "@/i18n";
 import { useState } from "react";
 import {
@@ -73,9 +72,7 @@ export default function CreateTaskScreen(): React.JSX.Element {
 
     const descriptionValidation = validateTaskDescription(description);
 
-    const dueDateValue = localDueDate(dueDate);
-
-    const dueDateValidation = validateDueDate(dueDateValue);
+    const dueDateValidation = validateDueDate(dueDate);
 
     let hasValidationError = false;
 
@@ -102,7 +99,7 @@ export default function CreateTaskScreen(): React.JSX.Element {
       title: title.trim(),
       description: description.trim(),
       priority,
-      dueDate: dueDateValue,
+      dueDate: dueDate.toISOString(),
     });
 
     if (success) {
@@ -243,7 +240,7 @@ export default function CreateTaskScreen(): React.JSX.Element {
 const getDefaultDueDate = (): Date => {
   const date = new Date();
 
-  date.setHours(23, 59, 0, 0);
+  date.setHours(23, 59, 59, 999);
 
   return date;
 };

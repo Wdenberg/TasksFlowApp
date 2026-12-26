@@ -9,7 +9,7 @@ import {
   View,
 } from "react-native";
 import { router } from "expo-router";
-import { getInitials } from "@/utils/format";
+import { ProfileAvatar } from "@/components/profile/ProfileAvatar";
 import { colors } from "@/constants/colors";
 import { radius } from "@/constants/radius";
 import { spacing } from "@/constants/spacing";
@@ -162,11 +162,7 @@ export default function HomeScreen(): React.JSX.Element {
           <Text style={styles.date}>{formatToday()}</Text>
         </View>
 
-        <View style={styles.avatar}>
-          <Text style={styles.avatarText}>
-            {profile?.name ? getInitials(profile.name) : "?"}
-          </Text>
-        </View>
+        <ProfileAvatar profile={profile} />
       </View>
 
       <View style={styles.sectionHeader}>
@@ -341,21 +337,6 @@ const styles = StyleSheet.create({
     color: colors.textTertiary,
     fontSize: typography.caption,
     fontWeight: fontWeights.medium,
-  },
-
-  avatar: {
-    width: 48,
-    height: 48,
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: radius.pill,
-    backgroundColor: colors.primarySoft,
-  },
-
-  avatarText: {
-    color: colors.primary,
-    fontSize: typography.body,
-    fontWeight: fontWeights.bold,
   },
 
   sectionHeader: {

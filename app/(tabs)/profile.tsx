@@ -1,3 +1,6 @@
+import { ProfilePhotoActions } from "@/components/profile/ProfilePhotoActions";
+import { SecondaryButton } from "@/components/ui/SecondaryButton";
+import { formatDate } from "@/utils/date";
 import { LoadingState } from "@/components/ui/LoadingState";
 import { PencilWriting } from "@/components/ui/PencilWriting";
 import { LanguageSelector } from "@/components/ui/LanguageSelector";
@@ -20,7 +23,7 @@ import { fontWeights, typography } from "@/constants/typography";
 import { useAuthStore } from "@/stores/auth.store";
 import { useUserStore } from "@/stores/user.store";
 
-import { getInitials } from "@/utils/format";
+import { ProfileAvatar } from "@/components/profile/ProfileAvatar";
 
 export default function ProfileScreen(): React.JSX.Element {
   useLocale();
@@ -61,9 +64,7 @@ export default function ProfileScreen(): React.JSX.Element {
 
       {profile ? (
         <View style={styles.card}>
-          <View style={styles.avatar}>
-            <Text style={styles.avatarText}>{getInitials(profile.name)}</Text>
-          </View>
+          <ProfileAvatar profile={profile} large />
 
           <Text style={styles.name}>{profile.name}</Text>
 
@@ -72,15 +73,17 @@ export default function ProfileScreen(): React.JSX.Element {
           <View style={styles.divider} />
 
           <View style={styles.infoRow}>
-            <Text style={styles.infoLabel}>{t("Account")}</Text>
+            <Text style={styles.infoLabel}>{t("Member since")}</Text>
 
-            <Text style={styles.infoValue}>{t("TaskFlow member")}</Text>
+            <Text style={styles.infoValue}>{formatDate(profile.createdAt)}</Text>
           </View>
         </View>
       ) : null}
 
       {profile && (
         <View style={styles.actions}>
+          <ProfilePhotoActions profile={profile} />
+          <SecondaryButton label={t("Devices")} onPress={() => router.push("/profile/devices")} />
           <Pressable
             accessibilityRole="button"
             onPress={() => router.push("/profile/edit")}
@@ -190,21 +193,6 @@ const styles = StyleSheet.create({
     borderRadius: radius.xl,
     backgroundColor: colors.primary,
     padding: spacing.xxxl,
-  },
-
-  avatar: {
-    width: 80,
-    height: 80,
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: radius.pill,
-    backgroundColor: colors.accent,
-  },
-
-  avatarText: {
-    color: colors.white,
-    fontSize: typography.title,
-    fontWeight: fontWeights.bold,
   },
 
   name: {
