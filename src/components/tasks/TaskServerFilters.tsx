@@ -1,3 +1,4 @@
+import { t, useLocale, type Message } from "@/i18n";
 import { ScrollView, StyleSheet, Text, Pressable, View } from "react-native";
 
 import { colors } from "@/constants/colors";
@@ -20,7 +21,7 @@ interface TaskServerFiltersProps {
 
 const STATUSES: Array<{
   value: TaskStatus;
-  label: string;
+  label: Message;
 }> = [
   {
     value: "PENDING",
@@ -42,7 +43,7 @@ const STATUSES: Array<{
 
 const PRIORITIES: Array<{
   value: TaskPriority;
-  label: string;
+  label: Message;
 }> = [
   {
     value: "LOW",
@@ -70,9 +71,10 @@ export function TaskServerFilters({
   onSelectStatus,
   onSelectPriority,
 }: TaskServerFiltersProps): React.JSX.Element {
+  useLocale();
   return (
     <View style={styles.container}>
-      <Text style={styles.sectionTitle}>Filter by status</Text>
+      <Text style={styles.sectionTitle}>{t("Filter by status")}</Text>
 
       <ScrollView
         horizontal
@@ -80,7 +82,7 @@ export function TaskServerFilters({
         contentContainerStyle={styles.row}
       >
         <FilterChip
-          label="All"
+          label={t("All")}
           selected={selectedKind === "ALL"}
           disabled={loading}
           onPress={onSelectAll}
@@ -89,7 +91,7 @@ export function TaskServerFilters({
         {STATUSES.map((status) => (
           <FilterChip
             key={status.value}
-            label={status.label}
+            label={t(status.label)}
             selected={
               selectedKind === "STATUS" && selectedValue === status.value
             }
@@ -101,7 +103,7 @@ export function TaskServerFilters({
         ))}
       </ScrollView>
 
-      <Text style={styles.sectionTitle}>Filter by priority</Text>
+      <Text style={styles.sectionTitle}>{t("Filter by priority")}</Text>
 
       <ScrollView
         horizontal
@@ -111,7 +113,7 @@ export function TaskServerFilters({
         {PRIORITIES.map((priority) => (
           <FilterChip
             key={priority.value}
-            label={priority.label}
+            label={t(priority.label)}
             selected={
               selectedKind === "PRIORITY" && selectedValue === priority.value
             }
@@ -139,6 +141,7 @@ function FilterChip({
   disabled,
   onPress,
 }: FilterChipProps): React.JSX.Element {
+  useLocale();
   return (
     <Pressable
       accessibilityRole="button"

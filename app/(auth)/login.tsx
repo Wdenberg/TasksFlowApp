@@ -1,5 +1,8 @@
+import { t, useLocale } from "@/i18n";
 import { useEffect, useState } from "react";
 import {
+  Image,
+  Keyboard,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -22,6 +25,7 @@ import { useAuthStore } from "@/stores/auth.store";
 import { validateEmail, validatePassword } from "@/utils/validation";
 
 export default function LoginScreen(): React.JSX.Element {
+  const locale = useLocale();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
@@ -39,7 +43,9 @@ export default function LoginScreen(): React.JSX.Element {
 
   useEffect(() => {
     clearError();
-  }, [clearError]);
+    setEmailError(undefined);
+    setPasswordError(undefined);
+  }, [clearError, locale]);
 
   const handleLogin = async (): Promise<void> => {
     setEmailError(undefined);
@@ -65,15 +71,11 @@ export default function LoginScreen(): React.JSX.Element {
       return;
     }
 
-    const success = await login({
+    Keyboard.dismiss();
+    await login({
       email: email.trim(),
       password,
     });
-
-    if (success) {
-      router.replace("/(tabs)");
-    }
-    console.log("Login success:");
   };
 
   return (
@@ -87,23 +89,21 @@ export default function LoginScreen(): React.JSX.Element {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.brandContainer}>
-          <View style={styles.logo}>
-            <Text style={styles.logoText}>T</Text>
-          </View>
+          <Image source={require("../../assets/splash-icon.png")} style={styles.logo} />
 
-          <Text style={styles.brand}>TaskFlow</Text>
+          <Text style={styles.brand}>Task Flow</Text>
 
           <Text style={styles.subtitle}>
-            Organize your work. Focus on what matters.
+            {t("Organize your work. Focus on what matters.")}
           </Text>
         </View>
 
         <View style={styles.form}>
           <View style={styles.heading}>
-            <Text style={styles.title}>Welcome back</Text>
+            <Text style={styles.title}>{t("Welcome back")}</Text>
 
             <Text style={styles.description}>
-              Sign in to continue to your tasks.
+              {t("Sign in to continue to your tasks.")}
             </Text>
           </View>
 
@@ -114,46 +114,50 @@ export default function LoginScreen(): React.JSX.Element {
           ) : null}
 
           <TextInput
-            label="Email"
+            label={t("Email")}
             value={email}
             onChangeText={setEmail}
-            placeholder="you@example.com"
+            placeholder={t("you@example.com")}
             keyboardType="email-address"
             autoCapitalize="none"
             autoComplete="email"
+            editable={!isLoading}
             error={emailError}
           />
 
           <TextInput
-            label="Password"
+            label={t("Password")}
             value={password}
             onChangeText={setPassword}
-            placeholder="Enter your password"
+            placeholder={t("Enter your password")}
             secureTextEntry
             autoCapitalize="none"
             autoComplete="password"
+            editable={!isLoading}
             error={passwordError}
           />
 
           <PrimaryButton
-            label="Sign in"
+            label={t("Sign in")}
             onPress={() => {
               void handleLogin();
             }}
             loading={isLoading}
+            writingLabel={t("Signing in...")}
           />
 
           <View style={styles.registerRow}>
-            <Text style={styles.registerText}>Don't have an account?</Text>
+            <Text style={styles.registerText}>{t("Don't have an account?")}</Text>
 
             <Pressable
               accessibilityRole="link"
+              disabled={isLoading}
               onPress={() => {
                 clearError();
                 router.push("/(auth)/register");
               }}
             >
-              <Text style={styles.registerLink}>Create account</Text>
+              <Text style={styles.registerLink}>{t("Create account")}</Text>
             </Pressable>
           </View>
         </View>
@@ -175,28 +179,20 @@ const styles = StyleSheet.create({
   },
 
   brandContainer: {
+    backgroundColor: colors.primary,
+    borderRadius: radius.xl,
+    padding: spacing.xl,
+    width: "100%",
+    maxWidth: 440,
+    alignSelf: "center",
     alignItems: "center",
     marginBottom: spacing.xxxl,
   },
 
-  logo: {
-    width: 58,
-    height: 58,
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: radius.lg,
-    backgroundColor: colors.primary,
-    marginBottom: spacing.md,
-  },
-
-  logoText: {
-    color: colors.white,
-    fontSize: typography.title,
-    fontWeight: fontWeights.bold,
-  },
+  logo: { width: 72, height: 72, marginBottom: spacing.sm },
 
   brand: {
-    color: colors.text,
+    color: colors.white,
     fontSize: typography.titleLarge,
     fontWeight: fontWeights.bold,
   },
@@ -204,7 +200,7 @@ const styles = StyleSheet.create({
   subtitle: {
     maxWidth: 290,
     marginTop: spacing.sm,
-    color: colors.textSecondary,
+    color: colors.onSlate,
     fontSize: typography.bodySmall,
     lineHeight: 20,
     textAlign: "center",
@@ -261,7 +257,7 @@ const styles = StyleSheet.create({
   },
 
   registerLink: {
-    color: colors.primary,
+    color: colors.accentText,
     fontSize: typography.bodySmall,
     fontWeight: fontWeights.semibold,
   },

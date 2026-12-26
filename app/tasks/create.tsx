@@ -1,3 +1,5 @@
+import { localDueDate } from "@/utils/date";
+import { t, useLocale } from "@/i18n";
 import { useState } from "react";
 import {
   KeyboardAvoidingView,
@@ -33,6 +35,7 @@ import {
 } from "@/utils/validation";
 
 export default function CreateTaskScreen(): React.JSX.Element {
+  useLocale();
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
 
@@ -70,7 +73,7 @@ export default function CreateTaskScreen(): React.JSX.Element {
 
     const descriptionValidation = validateTaskDescription(description);
 
-    const dueDateValue = dueDate.toISOString().replace("Z", "");
+    const dueDateValue = localDueDate(dueDate);
 
     const dueDateValidation = validateDueDate(dueDateValue);
 
@@ -103,7 +106,7 @@ export default function CreateTaskScreen(): React.JSX.Element {
     });
 
     if (success) {
-      showFeedback("Task created successfully.");
+      showFeedback(t("Task created successfully."));
       router.back();
     }
   };
@@ -124,12 +127,12 @@ export default function CreateTaskScreen(): React.JSX.Element {
       >
         <View style={styles.header}>
           <View>
-            <Text style={styles.eyebrow}>NEW TASK</Text>
+            <Text style={styles.eyebrow}>{t("NEW TASK")}</Text>
 
-            <Text style={styles.title}>Create a task</Text>
+            <Text style={styles.title}>{t("Create a task")}</Text>
 
             <Text style={styles.subtitle}>
-              Define what needs to be done and when.
+              {t("Define what needs to be done and when.")}
             </Text>
           </View>
 
@@ -152,17 +155,17 @@ export default function CreateTaskScreen(): React.JSX.Element {
 
         <View style={styles.form}>
           <TextInput
-            label="Task title"
+            label={t("Task title")}
             value={title}
             onChangeText={setTitle}
-            placeholder="What needs to be done?"
+            placeholder={t("What needs to be done?")}
             error={titleError}
             editable={!isMutating}
             autoCapitalize="sentences"
           />
 
           <View style={styles.field}>
-            <Text style={styles.label}>Description</Text>
+            <Text style={styles.label}>{t("Description")}</Text>
             <Text
               style={[
                 styles.characterCount,
@@ -177,7 +180,7 @@ export default function CreateTaskScreen(): React.JSX.Element {
             label=""
             value={description}
             onChangeText={setDescription}
-            placeholder="Add some context..."
+            placeholder={t("Add some context...")}
             error={descriptionError}
             editable={!isMutating}
             autoCapitalize="sentences"
@@ -186,7 +189,7 @@ export default function CreateTaskScreen(): React.JSX.Element {
           />
 
           <View style={styles.section}>
-            <Text style={styles.label}>Priority</Text>
+            <Text style={styles.label}>{t("Priority")}</Text>
 
             <PrioritySelector
               value={priority}
@@ -196,7 +199,7 @@ export default function CreateTaskScreen(): React.JSX.Element {
           </View>
 
           <View style={styles.section}>
-            <Text style={styles.label}>Due date</Text>
+            <Text style={styles.label}>{t("Due date")}</Text>
 
             <DatePicker
               value={dueDate}
@@ -208,15 +211,16 @@ export default function CreateTaskScreen(): React.JSX.Element {
           </View>
 
           <View style={styles.summary}>
-            <Text style={styles.summaryTitle}>Ready to create?</Text>
+            <Text style={styles.summaryTitle}>{t("Ready to create?")}</Text>
 
             <Text style={styles.summaryText}>
-              This task will be saved to your TaskFlow workspace.
+              {t("This task will be saved to your TaskFlow workspace.")}
             </Text>
           </View>
 
           <PrimaryButton
-            label="Create Task"
+            label={t("Create Task")}
+            writingLabel={t("Creating...")}
             onPress={() => {
               void handleCreateTask();
             }}
@@ -224,11 +228,10 @@ export default function CreateTaskScreen(): React.JSX.Element {
             disabled={isMutating}
           />
           <PrimaryButton
-            label="Cancel"
+            label={t("Cancel")}
             onPress={() => {
               void handleCanceldTask();
             }}
-            loading={isMutating}
             disabled={isMutating}
           />
         </View>

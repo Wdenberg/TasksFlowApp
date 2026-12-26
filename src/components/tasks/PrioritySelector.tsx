@@ -1,3 +1,4 @@
+import { t, useLocale, type Message } from "@/i18n";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { colors } from "@/constants/colors";
@@ -15,7 +16,7 @@ interface PrioritySelectorProps {
 
 const PRIORITIES: Array<{
   value: TaskPriority;
-  label: string;
+  label: Message;
 }> = [
   {
     value: "LOW",
@@ -40,6 +41,7 @@ export function PrioritySelector({
   onChange,
   disabled = false,
 }: PrioritySelectorProps): React.JSX.Element {
+  useLocale();
   return (
     <View style={styles.container}>
       {PRIORITIES.map((priority) => {
@@ -65,7 +67,7 @@ export function PrioritySelector({
             ]}
           >
             <Text style={[styles.label, selected && styles.selectedLabel]}>
-              {priority.label}
+              {t(priority.label)}
             </Text>
           </Pressable>
         );

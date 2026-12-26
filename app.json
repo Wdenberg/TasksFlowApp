@@ -1,9 +1,9 @@
 {
   "expo": {
-    "name": "TaskFlow-App",
+    "name": "Task Flow",
     "scheme": "taskflow",
     "slug": "taskflow-app",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -12,9 +12,8 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#2A3547",
         "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
@@ -26,7 +25,18 @@
     "plugins": [
       "expo-router",
       "expo-status-bar",
-      "expo-secure-store"
+      "expo-secure-store",
+      "expo-notifications",
+      "./plugins/withPreviewApi",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#2A3547",
+          "image": "./assets/wordmark.png",
+          "imageWidth": 184,
+          "resizeMode": "contain"
+        }
+      ]
     ],
     "extra": {
       "router": {},

@@ -1,3 +1,4 @@
+import { t, useLocale } from "@/i18n";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
 
@@ -7,14 +8,15 @@ import { spacing } from "@/constants/spacing";
 import { fontWeights, typography } from "@/constants/typography";
 
 export default function NotFoundScreen(): React.JSX.Element {
+  useLocale();
   return (
     <View style={styles.container}>
       <Text style={styles.code}>404</Text>
 
-      <Text style={styles.title}>Page not found</Text>
+      <Text style={styles.title}>{t("Page not found")}</Text>
 
       <Text style={styles.description}>
-        This TaskFlow screen doesn't exist or is no longer available.
+        {t("This TaskFlow screen doesn't exist or is no longer available.")}
       </Text>
 
       <Pressable
@@ -24,7 +26,7 @@ export default function NotFoundScreen(): React.JSX.Element {
         }}
         style={styles.button}
       >
-        <Text style={styles.buttonText}>Go home</Text>
+        <Text style={styles.buttonText}>{t("Go home")}</Text>
       </Pressable>
     </View>
   );

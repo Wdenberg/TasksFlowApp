@@ -1,3 +1,4 @@
+import { t, useLocale } from "@/i18n";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { colors } from "@/constants/colors";
@@ -14,9 +15,10 @@ export function ErrorState({
   message,
   onRetry,
 }: ErrorStateProps): React.JSX.Element {
+  useLocale();
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Something went wrong</Text>
+      <Text style={styles.title}>{t("Something went wrong")}</Text>
 
       <Text style={styles.message}>{message}</Text>
 
@@ -25,7 +27,7 @@ export function ErrorState({
         onPress={onRetry}
         style={({ pressed }) => [styles.button, pressed && styles.pressed]}
       >
-        <Text style={styles.buttonText}>Try again</Text>
+        <Text style={styles.buttonText}>{t("Try again")}</Text>
       </Pressable>
     </View>
   );

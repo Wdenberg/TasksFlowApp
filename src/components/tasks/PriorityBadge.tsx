@@ -1,3 +1,4 @@
+import { t, useLocale, type Message } from "@/i18n";
 import { StyleSheet, Text, View } from "react-native";
 
 import { colors } from "@/constants/colors";
@@ -11,7 +12,7 @@ interface PriorityBadgeProps {
   priority: TaskPriority;
 }
 
-const PRIORITY_LABELS: Record<TaskPriority, string> = {
+const PRIORITY_LABELS: Record<TaskPriority, Message> = {
   LOW: "Low",
   MEDIUM: "Medium",
   HIGH: "High",
@@ -21,6 +22,7 @@ const PRIORITY_LABELS: Record<TaskPriority, string> = {
 export function PriorityBadge({
   priority,
 }: PriorityBadgeProps): React.JSX.Element {
+  useLocale();
   const palette = getPriorityPalette(priority);
 
   return (
@@ -40,7 +42,7 @@ export function PriorityBadge({
           },
         ]}
       >
-        {PRIORITY_LABELS[priority]}
+        {t(PRIORITY_LABELS[priority])}
       </Text>
     </View>
   );

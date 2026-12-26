@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import type { Task } from "@/types/task";
 
 export const getTaskProgress = (task: Task): number => {
@@ -22,20 +23,20 @@ export const getTaskProgress = (task: Task): number => {
 
 export const getProgressDescription = (task: Task): string => {
   if (task.status === "COMPLETED") {
-    return "All done";
+    return t("All done");
   }
 
   if (task.status === "CANCELLED") {
-    return "Cancelled";
+    return t("Cancelled");
   }
 
   if (task.status === "IN_PROGRESS" && task.subtasks.length > 0) {
-    return "Based on completed subtasks";
+    return t("Based on completed subtasks");
   }
 
   if (task.status === "IN_PROGRESS") {
-    return "In progress";
+    return t("In progress");
   }
 
-  return "Not started";
+  return t("Not started");
 };

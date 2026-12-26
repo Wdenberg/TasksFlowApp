@@ -83,7 +83,7 @@ const styles = StyleSheet.create({
 
   action: {
     marginTop: spacing.lg,
-    color: colors.primary,
+    color: colors.accentText,
     fontSize: typography.bodySmall,
     fontWeight: fontWeights.semibold,
   },

@@ -6,6 +6,7 @@ export interface Subtask {
   id: string;
   title: string;
   completed: boolean;
+  createdAt?: string;
 }
 
 export interface Task {

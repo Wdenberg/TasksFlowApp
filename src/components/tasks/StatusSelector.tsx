@@ -1,3 +1,4 @@
+import { t, useLocale, type Message } from "@/i18n";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { colors } from "@/constants/colors";
@@ -15,7 +16,7 @@ interface StatusSelectorProps {
 
 const STATUSES: Array<{
   value: TaskStatus;
-  label: string;
+  label: Message;
 }> = [
   {
     value: "PENDING",
@@ -27,7 +28,7 @@ const STATUSES: Array<{
   },
   {
     value: "COMPLETED",
-    label: "Completed",
+    label: "Completed task",
   },
   {
     value: "CANCELLED",
@@ -40,6 +41,7 @@ export function StatusSelector({
   onChange,
   disabled = false,
 }: StatusSelectorProps): React.JSX.Element {
+  useLocale();
   return (
     <View style={styles.container}>
       {STATUSES.map((status) => {
@@ -65,7 +67,7 @@ export function StatusSelector({
             ]}
           >
             <Text style={[styles.label, selected && styles.selectedLabel]}>
-              {status.label}
+              {t(status.label)}
             </Text>
           </Pressable>
         );

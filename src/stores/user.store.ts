@@ -61,18 +61,8 @@ export const useUserStore = create<UserState>((set, get) => ({
         error: null,
       });
 
-      await userService.updateProfile(data);
-
-      /*
-       * A API fornecida não documenta o response do PUT.
-       * Portanto, buscamos o perfil novamente em vez de
-       * fabricar uma resposta local.
-       */
-      const profile = await userService.getProfile();
-
-      set({
-        profile,
-      });
+      const profile = await userService.updateProfile(data);
+      set({ profile });
 
       return true;
     } catch (error: unknown) {

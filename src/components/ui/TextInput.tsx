@@ -19,7 +19,7 @@ interface TextInputProps {
   secureTextEntry?: boolean;
   keyboardType?: "default" | "email-address";
   autoCapitalize?: "none" | "sentences" | "words" | "characters";
-  autoComplete?: "email" | "password" | "name" | "off";
+  autoComplete?: "email" | "password" | "new-password" | "name" | "off";
   editable?: boolean;
   multiline?: boolean;
   numberOfLines?: number;

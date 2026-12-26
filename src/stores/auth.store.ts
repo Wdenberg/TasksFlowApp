@@ -1,3 +1,6 @@
+import { syncReminders } from "@/services/reminders";
+import { withWriting } from "@/utils/writing";
+import { t } from "@/i18n";
 import { create } from "zustand";
 
 import { authEvents } from "@/services/auth-events";
@@ -8,10 +11,10 @@ import { getApiError } from "@/utils/api-error";
 import type { LoginRequest, RegisterRequest } from "@/types/auth";
 
 interface AuthState {
-  token: string | null;
   isAuthenticated: boolean;
   isHydrating: boolean;
   isLoading: boolean;
+  isSigningIn: boolean;
   error: string | null;
 
   initialize: () => Promise<void>;
@@ -23,10 +26,10 @@ interface AuthState {
 }
 
 export const useAuthStore = create<AuthState>((set) => ({
-  token: null,
   isAuthenticated: false,
   isHydrating: true,
   isLoading: false,
+  isSigningIn: false,
   error: null,
 
   initialize: async (): Promise<void> => {
@@ -36,18 +39,12 @@ export const useAuthStore = create<AuthState>((set) => ({
         error: null,
       });
 
-      const token = await authService.getStoredToken();
-
+      const isAuthenticated = await authService.restoreSession();
+      set({ isAuthenticated });
+    } catch (error) {
       set({
-        token,
-        isAuthenticated: Boolean(token),
-      });
-    } catch {
-      await authService.logout();
-      set({
-        token: null,
         isAuthenticated: false,
-        error: "Não foi possível restaurar sua sessão.",
+        error: getApiError(error).message,
       });
     } finally {
       set({
@@ -60,13 +57,14 @@ export const useAuthStore = create<AuthState>((set) => ({
     try {
       set({
         isLoading: true,
+        isSigningIn: true,
         error: null,
       });
 
-      const response = await authService.login(data);
+      const profile = await withWriting(authService.login(data));
+      useUserStore.setState({ profile, error: null });
 
       set({
-        token: response.token,
         isAuthenticated: true,
         error: null,
       });
@@ -75,18 +73,17 @@ export const useAuthStore = create<AuthState>((set) => ({
     } catch (error: unknown) {
       const apiError = getApiError(error);
 
-      await authService.logout();
 
       set({
         error: apiError.message,
         isAuthenticated: false,
-        token: null,
       });
 
       return false;
     } finally {
       set({
         isLoading: false,
+        isSigningIn: false,
       });
     }
   },
@@ -121,33 +118,34 @@ export const useAuthStore = create<AuthState>((set) => ({
   },
 
   logout: async (): Promise<void> => {
+    void syncReminders(null, []);
     try {
       set({
         isLoading: true,
         error: null,
       });
 
-      await authService.logout();
+      await withWriting(authService.logout());
+    } catch {
+      set({ error: t("Could not confirm sign-out with the server.") });
     } finally {
       useTaskStore.getState().clearTasks();
       useUserStore.getState().clearProfile();
 
       set({
-        token: null,
         isAuthenticated: false,
         isLoading: false,
-        error: null,
       });
     }
   },
   handleSessionExpired: (): void => {
+    void syncReminders(null, []);
     useTaskStore.getState().clearTasks();
     useUserStore.getState().clearProfile();
 
     set({
-      token: null,
       isAuthenticated: false,
-      error: "Sua sessão expirou. Faça login novamente.",
+      error: t("Your session expired. Sign in again."),
     });
   },
 

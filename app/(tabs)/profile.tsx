@@ -1,6 +1,10 @@
+import { LoadingState } from "@/components/ui/LoadingState";
+import { PencilWriting } from "@/components/ui/PencilWriting";
+import { LanguageSelector } from "@/components/ui/LanguageSelector";
+import { t, useLocale } from "@/i18n";
 import { useEffect } from "react";
 import {
-  ActivityIndicator,
+  ScrollView,
   Pressable,
   StyleSheet,
   Text,
@@ -19,6 +23,7 @@ import { useUserStore } from "@/stores/user.store";
 import { getInitials } from "@/utils/format";
 
 export default function ProfileScreen(): React.JSX.Element {
+  useLocale();
   const profile = useUserStore((state) => state.profile);
 
   const loadProfile = useUserStore((state) => state.loadProfile);
@@ -27,6 +32,7 @@ export default function ProfileScreen(): React.JSX.Element {
 
   const error = useUserStore((state) => state.error);
 
+  const signingOut = useAuthStore((state) => state.isLoading);
   const logout = useAuthStore((state) => state.logout);
 
   useEffect(() => {
@@ -35,32 +41,17 @@ export default function ProfileScreen(): React.JSX.Element {
     }
   }, [loadProfile, profile]);
 
+  if (!profile && (isLoading || !error)) return <LoadingState screen="profile" />;
+
   return (
-    <View style={styles.container}>
+    <ScrollView contentContainerStyle={styles.container}>
       <View style={styles.header}>
         <View style={styles.headerText}>
-          <Text style={styles.title}>Profile</Text>
+          <Text style={styles.title}>{t("Profile")}</Text>
 
-          <Text style={styles.subtitle}>Manage your TaskFlow account.</Text>
+          <Text style={styles.subtitle}>{t("Manage your TaskFlow account.")}</Text>
         </View>
-
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => {
-            router.push("/profile/edit");
-          }}
-          style={({ pressed }) => [
-            styles.editButton,
-            pressed && styles.pressed,
-          ]}
-        >
-          <Text style={styles.editButtonText}>Edit</Text>
-        </Pressable>
       </View>
-
-      {isLoading && !profile ? (
-        <ActivityIndicator style={styles.loader} color={colors.primary} />
-      ) : null}
 
       {error ? (
         <View accessibilityRole="alert" style={styles.errorBox}>
@@ -81,32 +72,60 @@ export default function ProfileScreen(): React.JSX.Element {
           <View style={styles.divider} />
 
           <View style={styles.infoRow}>
-            <Text style={styles.infoLabel}>Account</Text>
+            <Text style={styles.infoLabel}>{t("Account")}</Text>
 
-            <Text style={styles.infoValue}>TaskFlow member</Text>
+            <Text style={styles.infoValue}>{t("TaskFlow member")}</Text>
           </View>
         </View>
       ) : null}
 
+      {profile && (
+        <View style={styles.actions}>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => router.push("/profile/edit")}
+            style={({ pressed }) => [styles.editButton, pressed && styles.pressed]}
+          >
+            <Text style={styles.editButtonText}>{t("Change name or email")}</Text>
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => router.push("/profile/edit?mode=password")}
+            style={({ pressed }) => [styles.editButton, pressed && styles.pressed]}
+          >
+            <Text style={styles.editButtonText}>{t("Change password")}</Text>
+          </Pressable>
+        </View>
+      )}
+
+      <LanguageSelector />
       <Pressable
         accessibilityRole="button"
+        accessibilityLabel={signingOut ? t("Signing out...") : t("Sign out")}
+        accessibilityState={{ busy: signingOut, disabled: signingOut }}
+        disabled={signingOut}
         onPress={() => {
           void logout();
         }}
         style={({ pressed }) => [
           styles.logoutButton,
+          signingOut && styles.signingOut,
           pressed && styles.pressed,
         ]}
       >
-        <Text style={styles.logoutText}>Sign out</Text>
+        {signingOut ? (
+          <PencilWriting label={t("Signing out...")} />
+        ) : (
+          <Text style={styles.logoutText}>{t("Sign out")}</Text>
+        )}
       </Pressable>
-    </View>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
+    flexGrow: 1,
     padding: spacing.xxl,
     marginTop: spacing.md,
     backgroundColor: colors.background,
@@ -136,6 +155,8 @@ const styles = StyleSheet.create({
     fontSize: typography.bodySmall,
   },
 
+  actions: { gap: spacing.sm, marginTop: spacing.lg },
+
   editButton: {
     minHeight: 42,
     alignItems: "center",
@@ -149,10 +170,6 @@ const styles = StyleSheet.create({
     color: colors.primary,
     fontSize: typography.bodySmall,
     fontWeight: fontWeights.semibold,
-  },
-
-  loader: {
-    marginTop: spacing.xxl,
   },
 
   errorBox: {
@@ -171,7 +188,7 @@ const styles = StyleSheet.create({
   card: {
     alignItems: "center",
     borderRadius: radius.xl,
-    backgroundColor: colors.surface,
+    backgroundColor: colors.primary,
     padding: spacing.xxxl,
   },
 
@@ -181,25 +198,25 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     borderRadius: radius.pill,
-    backgroundColor: colors.primarySoft,
+    backgroundColor: colors.accent,
   },
 
   avatarText: {
-    color: colors.primary,
+    color: colors.white,
     fontSize: typography.title,
     fontWeight: fontWeights.bold,
   },
 
   name: {
     marginTop: spacing.lg,
-    color: colors.text,
+    color: colors.onSlate,
     fontSize: typography.titleSmall,
     fontWeight: fontWeights.bold,
   },
 
   email: {
     marginTop: spacing.xs,
-    color: colors.textSecondary,
+    color: colors.onSlateMuted,
     fontSize: typography.bodySmall,
   },
 
@@ -207,7 +224,7 @@ const styles = StyleSheet.create({
     width: "100%",
     height: 1,
     marginVertical: spacing.xl,
-    backgroundColor: colors.divider,
+    backgroundColor: colors.tabSelected,
   },
 
   infoRow: {
@@ -218,12 +235,12 @@ const styles = StyleSheet.create({
   },
 
   infoLabel: {
-    color: colors.textSecondary,
+    color: colors.onSlateMuted,
     fontSize: typography.bodySmall,
   },
 
   infoValue: {
-    color: colors.text,
+    color: colors.onSlate,
     fontSize: typography.bodySmall,
     fontWeight: fontWeights.semibold,
   },
@@ -238,6 +255,8 @@ const styles = StyleSheet.create({
     borderColor: colors.danger,
     backgroundColor: colors.surface,
   },
+
+  signingOut: { backgroundColor: colors.danger },
 
   logoutText: {
     color: colors.danger,

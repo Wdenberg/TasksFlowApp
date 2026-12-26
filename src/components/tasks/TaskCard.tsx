@@ -1,3 +1,4 @@
+import { t, useLocale } from "@/i18n";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { colors } from "@/constants/colors";
@@ -20,12 +21,13 @@ interface TaskCardProps {
 }
 
 export function TaskCard({ task, onPress }: TaskCardProps): React.JSX.Element {
+  useLocale();
   const progress = getTaskProgress(task);
 
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`Abrir tarefa ${task.title}`}
+      accessibilityLabel={`${t("Open task")} ${task.title}`}
       onPress={() => {
         onPress(task);
       }}
@@ -48,11 +50,11 @@ export function TaskCard({ task, onPress }: TaskCardProps): React.JSX.Element {
       ) : null}
 
       <View style={styles.metaRow}>
-        <Text style={styles.dueDate}>Due {formatDate(task.dueDate)}</Text>
+        <Text style={styles.dueDate}>{t("Due")} {formatDate(task.dueDate)}</Text>
 
         <Text style={styles.subtasks}>
           {task.subtasks.length}{" "}
-          {task.subtasks.length === 1 ? "subtask" : "subtasks"}
+          {t(task.subtasks.length === 1 ? "subtask" : "subtasks")}
         </Text>
       </View>
 

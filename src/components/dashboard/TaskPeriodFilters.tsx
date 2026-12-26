@@ -1,3 +1,4 @@
+import { t, useLocale, type Message } from "@/i18n";
 import { ScrollView, StyleSheet, Text, Pressable } from "react-native";
 
 import { colors } from "@/constants/colors";
@@ -14,7 +15,7 @@ interface TaskPeriodFiltersProps {
 
 const FILTERS: Array<{
   value: TaskPeriodFilter;
-  label: string;
+  label: Message;
 }> = [
   {
     value: "RECENTLY",
@@ -38,6 +39,7 @@ export function TaskPeriodFilters({
   selected,
   onChange,
 }: TaskPeriodFiltersProps): React.JSX.Element {
+  useLocale();
   return (
     <ScrollView
       horizontal
@@ -60,7 +62,7 @@ export function TaskPeriodFilters({
             style={[styles.item, isSelected && styles.selectedItem]}
           >
             <Text style={[styles.label, isSelected && styles.selectedLabel]}>
-              {filter.label}
+              {t(filter.label)}
             </Text>
           </Pressable>
         );

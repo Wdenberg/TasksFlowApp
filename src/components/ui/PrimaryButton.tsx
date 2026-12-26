@@ -3,9 +3,9 @@ import {
   Pressable,
   StyleSheet,
   Text,
-  View,
 } from "react-native";
 
+import { PencilWriting } from "./PencilWriting";
 import { colors } from "@/constants/colors";
 import { radius } from "@/constants/radius";
 import { fontWeights, typography } from "@/constants/typography";
@@ -14,6 +14,7 @@ interface PrimaryButtonProps {
   label: string;
   onPress: () => void;
   loading?: boolean;
+  writingLabel?: string;
   disabled?: boolean;
 }
 
@@ -21,6 +22,7 @@ export function PrimaryButton({
   label,
   onPress,
   loading = false,
+  writingLabel,
   disabled = false,
 }: PrimaryButtonProps): React.JSX.Element {
   const isDisabled = disabled || loading;
@@ -28,6 +30,7 @@ export function PrimaryButton({
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={loading && writingLabel ? writingLabel : label}
       accessibilityState={{
         disabled: isDisabled,
         busy: loading,
@@ -37,10 +40,12 @@ export function PrimaryButton({
       style={({ pressed }) => [
         styles.button,
         pressed && !isDisabled && styles.pressed,
-        isDisabled && styles.disabled,
+        isDisabled && !(loading && writingLabel) && styles.disabled,
       ]}
     >
-      {loading ? (
+      {loading && writingLabel ? (
+        <PencilWriting label={writingLabel} />
+      ) : loading ? (
         <ActivityIndicator color={colors.white} />
       ) : (
         <Text style={styles.label}>{label}</Text>
@@ -55,7 +60,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     borderRadius: radius.lg,
-    backgroundColor: colors.primary,
+    backgroundColor: colors.accent,
     paddingHorizontal: 20,
   },
 
@@ -70,7 +75,7 @@ const styles = StyleSheet.create({
 
   label: {
     color: colors.white,
-    fontSize: typography.body,
-    fontWeight: fontWeights.semibold,
+    fontSize: typography.titleSmall,
+    fontWeight: fontWeights.bold,
   },
 });

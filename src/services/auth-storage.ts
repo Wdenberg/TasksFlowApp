@@ -1,17 +1,18 @@
 import * as SecureStore from "expo-secure-store";
 
-const TOKEN_KEY = "taskflow.auth.token";
+// The API keeps credentials in HttpOnly cookies. Only remember explicit logins.
+const SESSION_KEY = "taskflow.auth.session";
 
 export const authStorage = {
-  async getToken(): Promise<string | null> {
-    return SecureStore.getItemAsync(TOKEN_KEY);
+  async getSessionRoute(): Promise<string | null> {
+    return SecureStore.getItemAsync(SESSION_KEY);
   },
 
-  async setToken(token: string): Promise<void> {
-    await SecureStore.setItemAsync(TOKEN_KEY, token);
+  async rememberSession(route: string): Promise<void> {
+    await SecureStore.setItemAsync(SESSION_KEY, route);
   },
 
-  async removeToken(): Promise<void> {
-    await SecureStore.deleteItemAsync(TOKEN_KEY);
+  async forgetSession(): Promise<void> {
+    await SecureStore.deleteItemAsync(SESSION_KEY);
   },
 };

@@ -1,3 +1,4 @@
+import { t, getLocale, useLocale } from "@/i18n";
 import { useState } from "react";
 import {
   Modal,
@@ -33,6 +34,7 @@ export function DatePicker({
   disabled = false,
   error,
 }: DatePickerProps): React.JSX.Element {
+  useLocale();
   const [visible, setVisible] = useState(false);
   const [temporaryDate, setTemporaryDate] = useState(value);
 
@@ -72,7 +74,7 @@ export function DatePicker({
     <View style={styles.container}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel="Selecionar data de vencimento"
+        accessibilityLabel={t("Select due date")}
         accessibilityState={{
           disabled,
         }}
@@ -86,7 +88,7 @@ export function DatePicker({
         ]}
       >
         <View>
-          <Text style={styles.caption}>Due date</Text>
+          <Text style={styles.caption}>{t("Due date")}</Text>
 
           <Text style={styles.value}>{formatDate(value.toISOString())}</Text>
         </View>
@@ -127,17 +129,18 @@ export function DatePicker({
             >
               <View style={styles.modalHeader}>
                 <Pressable accessibilityRole="button" onPress={cancelIOSDate}>
-                  <Text style={styles.modalAction}>Cancel</Text>
+                  <Text style={styles.modalAction}>{t("Cancel")}</Text>
                 </Pressable>
 
-                <Text style={styles.modalTitle}>Due date</Text>
+                <Text style={styles.modalTitle}>{t("Due date")}</Text>
 
                 <Pressable accessibilityRole="button" onPress={confirmIOSDate}>
-                  <Text style={styles.modalAction}>Done</Text>
+                  <Text style={styles.modalAction}>{t("Done")}</Text>
                 </Pressable>
               </View>
 
               <DateTimePicker
+                locale={getLocale()}
                 value={temporaryDate}
                 mode="date"
                 display="inline"
@@ -208,7 +211,7 @@ const styles = StyleSheet.create({
   modalBackdrop: {
     flex: 1,
     justifyContent: "flex-end",
-    backgroundColor: "rgba(0, 0, 0, 0.25)",
+    backgroundColor: colors.overlay,
   },
 
   modalContent: {

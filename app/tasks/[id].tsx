@@ -1,6 +1,6 @@
+import { t, useLocale } from "@/i18n";
 import { useEffect, useMemo, useState } from "react";
 import {
-  ActivityIndicator,
   Alert,
   Pressable,
   ScrollView,
@@ -35,11 +35,14 @@ import { formatDate, formatDateTime } from "@/utils/date";
 import { getTaskProgress, getProgressDescription } from "@/utils/task-progress";
 
 export default function TaskDetailsScreen(): React.JSX.Element {
+  useLocale();
   const { id } = useLocalSearchParams<{
     id: string;
   }>();
 
-  const task = useTaskStore((state) => state.selectedTask);
+  const task = useTaskStore((state) =>
+    state.selectedTask?.id === id ? state.selectedTask : null,
+  );
 
   const loadTask = useTaskStore((state) => state.loadTask);
 
@@ -55,6 +58,7 @@ export default function TaskDetailsScreen(): React.JSX.Element {
 
   const clearError = useTaskStore((state) => state.clearError);
 
+  const [completing, setCompleting] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [showAddSubtaskModal, setShowAddSubtaskModal] = useState(false);
   const [subtaskToDelete, setSubtaskToDelete] = useState<Subtask | null>(null);
@@ -124,10 +128,11 @@ export default function TaskDetailsScreen(): React.JSX.Element {
       return;
     }
 
-    const success = await completeTask(task.id);
-
-    if (success) {
-      return;
+    setCompleting(true);
+    try {
+      await completeTask(task.id);
+    } finally {
+      setCompleting(false);
     }
   };
 
@@ -161,7 +166,7 @@ export default function TaskDetailsScreen(): React.JSX.Element {
     return (
       <View style={styles.screen}>
         <ErrorState
-          message="The task could not be identified."
+          message={t("The task could not be identified.")}
           onRetry={() => {
             router.back();
           }}
@@ -170,12 +175,8 @@ export default function TaskDetailsScreen(): React.JSX.Element {
     );
   }
 
-  if (isLoading && !task) {
-    return (
-      <View style={styles.screen}>
-        <LoadingState />
-      </View>
-    );
+  if (!task && (isLoading || !error)) {
+    return <LoadingState screen="detail" />;
   }
 
   if (error && !task) {
@@ -195,7 +196,7 @@ export default function TaskDetailsScreen(): React.JSX.Element {
     return (
       <View style={styles.screen}>
         <ErrorState
-          message="Task not found."
+          message={t("Task not found.")}
           onRetry={() => {
             router.back();
           }}
@@ -213,7 +214,7 @@ export default function TaskDetailsScreen(): React.JSX.Element {
         <View style={styles.header}>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Go back"
+            accessibilityLabel={t("Go back")}
             onPress={() => {
               router.back();
             }}
@@ -225,24 +226,24 @@ export default function TaskDetailsScreen(): React.JSX.Element {
           <View style={styles.headerActions}>
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel="Edit task"
+              accessibilityLabel={t("Edit task")}
               disabled={isMutating}
               onPress={handleEdit}
               style={styles.headerAction}
             >
-              <Text style={styles.headerActionText}>Edit</Text>
+              <Text style={styles.headerActionText}>{t("Edit")}</Text>
             </Pressable>
 
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel="Delete task"
+              accessibilityLabel={t("Delete task")}
               disabled={isMutating}
               onPress={() => {
                 setShowDeleteDialog(true);
               }}
               style={styles.deleteAction}
             >
-              <Text style={styles.deleteActionText}>Delete</Text>
+              <Text style={styles.deleteActionText}>{t("Delete")}</Text>
             </Pressable>
           </View>
         </View>
@@ -257,13 +258,13 @@ export default function TaskDetailsScreen(): React.JSX.Element {
         {task.description ? (
           <Text style={styles.description}>{task.description}</Text>
         ) : (
-          <Text style={styles.emptyDescription}>No description added.</Text>
+          <Text style={styles.emptyDescription}>{t("No description added.")}</Text>
         )}
 
         <View style={styles.progressCard}>
           <View style={styles.progressHeader}>
             <View>
-              <Text style={styles.progressTitle}>Task progress</Text>
+              <Text style={styles.progressTitle}>{t("Task progress")}</Text>
 
               <Text style={styles.progressSubtitle}>
                 {getProgressDescription(task)}
@@ -277,12 +278,12 @@ export default function TaskDetailsScreen(): React.JSX.Element {
         </View>
 
         <View style={styles.infoCard}>
-          <InfoRow label="Due date" value={formatDate(task.dueDate)} />
+          <InfoRow label={t("Due date")} value={formatDate(task.dueDate)} />
 
-          <InfoRow label="Created" value={formatDateTime(task.createdAt)} />
+          <InfoRow label={t("Created")} value={formatDateTime(task.createdAt)} />
 
           <InfoRow
-            label="Last updated"
+            label={t("Last updated")}
             value={formatDateTime(task.updatedAt)}
           />
         </View>
@@ -290,17 +291,17 @@ export default function TaskDetailsScreen(): React.JSX.Element {
         <View style={styles.subtasksSection}>
           <View style={styles.sectionHeader}>
             <View>
-              <Text style={styles.sectionTitle}>Subtasks</Text>
+              <Text style={styles.sectionTitle}>{t("Subtasks")}</Text>
 
               <Text style={styles.sectionSubtitle}>
-                {task.subtasks.filter((subtask) => subtask.completed).length} of{" "}
-                {task.subtasks.length} completed
+                {task.subtasks.filter((subtask) => subtask.completed).length} {t("of")}{" "}
+                {task.subtasks.length} {t(task.subtasks.length === 1 ? "completed (one)" : "completed")}
               </Text>
             </View>
 
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel="Add subtask"
+              accessibilityLabel={t("Add subtask")}
               disabled={isMutating}
               onPress={() => {
                 setShowAddSubtaskModal(true);
@@ -311,16 +312,16 @@ export default function TaskDetailsScreen(): React.JSX.Element {
                 isMutating && styles.disabled,
               ]}
             >
-              <Text style={styles.addSubtask}>+ Add</Text>
+              <Text style={styles.addSubtask}>{t("+ Add")}</Text>
             </Pressable>
           </View>
 
           {task.subtasks.length === 0 ? (
             <View style={styles.noSubtasks}>
-              <Text style={styles.noSubtasksTitle}>No subtasks yet</Text>
+              <Text style={styles.noSubtasksTitle}>{t("No subtasks yet")}</Text>
 
               <Text style={styles.noSubtasksDescription}>
-                Break this task into smaller actions.
+                {t("Break this task into smaller actions.")}
               </Text>
 
               <Pressable
@@ -330,7 +331,7 @@ export default function TaskDetailsScreen(): React.JSX.Element {
                 }}
                 style={styles.firstSubtaskButton}
               >
-                <Text style={styles.firstSubtaskText}>Add first subtask</Text>
+                <Text style={styles.firstSubtaskText}>{t("Add first subtask")}</Text>
               </Pressable>
             </View>
           ) : (
@@ -364,10 +365,10 @@ export default function TaskDetailsScreen(): React.JSX.Element {
 
           <ConfirmDialog
             visible={subtaskToDelete !== null}
-            title="Delete subtask?"
-            message="This subtask will be permanently removed."
-            confirmLabel="Delete"
-            cancelLabel="Keep"
+            title={t("Delete subtask?")}
+            message={t("This subtask will be permanently removed.")}
+            confirmLabel={t("Delete")}
+            cancelLabel={t("Keep")}
             destructive
             loading={isMutating}
             onCancel={() => {
@@ -384,11 +385,12 @@ export default function TaskDetailsScreen(): React.JSX.Element {
         <View style={styles.actions}>
           {task.status !== "COMPLETED" ? (
             <PrimaryButton
-              label="Complete Task"
+              label={t("Complete Task")}
               onPress={() => {
                 void handleComplete();
               }}
-              loading={isMutating}
+              loading={completing}
+              writingLabel={t("Completing...")}
               disabled={isMutating}
             />
           ) : (
@@ -396,13 +398,13 @@ export default function TaskDetailsScreen(): React.JSX.Element {
               <Text style={styles.completedBannerIcon}>✓</Text>
 
               <Text style={styles.completedBannerText}>
-                This task is completed
+                {t("This task is completed")}
               </Text>
             </View>
           )}
 
           <SecondaryButton
-            label="Delete Task"
+            label={t("Delete Task")}
             onPress={() => {
               setShowDeleteDialog(true);
             }}
@@ -415,10 +417,11 @@ export default function TaskDetailsScreen(): React.JSX.Element {
 
       <ConfirmDialog
         visible={showDeleteDialog}
-        title="Delete task?"
-        message="This action cannot be undone. The task and its subtasks will be removed."
-        confirmLabel="Delete"
-        cancelLabel="Keep task"
+        title={t("Delete task?")}
+        message={t("This action cannot be undone. The task and its subtasks will be removed.")}
+        confirmLabel={t("Delete")}
+        cancelLabel={t("Keep task")}
+        writingLabel={t("Deleting...")}
         destructive
         loading={isMutating}
         onCancel={() => {
@@ -440,6 +443,7 @@ interface InfoRowProps {
 }
 
 function InfoRow({ label, value }: InfoRowProps): React.JSX.Element {
+  useLocale();
   return (
     <View style={styles.infoRow}>
       <Text style={styles.infoLabel}>{label}</Text>

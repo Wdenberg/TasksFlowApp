@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 200 200">
+  <defs>
+    <path id="book" d="M79 171H58a26 26 0 0 1-26-26V67a26 26 0 0 1 26-26h66a26 26 0 0 1 26 26v5"/>
+  </defs>
+  <g fill="none" stroke="#E6E9EE" stroke-width="14" stroke-linecap="round" stroke-linejoin="round">
+    <use xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#book"/>
+    <path d="M65 26v28m51-28v28"/>
+    <path d="m63 103 15 15 34-35"/>
+  </g>
+  <g transform="translate(100 173) rotate(-45)" fill="#F0284A">
+    <path d="M3-3 23-14h57v28H23L3 3Q-2 0 3-3Z"/>
+    <path d="M87-14h6a12 12 0 0 1 12 12v4a12 12 0 0 1-12 12h-6Z"/>
+  </g>
+</svg>

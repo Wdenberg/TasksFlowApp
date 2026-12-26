@@ -1,3 +1,4 @@
+import { t, useLocale } from "@/i18n";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { colors } from "@/constants/colors";
@@ -20,6 +21,7 @@ export function SubtaskItem({
   onToggle,
   onDelete,
 }: SubtaskItemProps): React.JSX.Element {
+  useLocale();
   return (
     <View style={styles.container}>
       <Pressable
@@ -46,8 +48,8 @@ export function SubtaskItem({
         accessibilityRole="button"
         accessibilityLabel={
           subtask.completed
-            ? `Desmarcar ${subtask.title}`
-            : `Marcar ${subtask.title}`
+            ? `${t("Uncheck")} ${subtask.title}`
+            : `${t("Check")} ${subtask.title}`
         }
         disabled={disabled}
         onPress={() => {
@@ -65,7 +67,7 @@ export function SubtaskItem({
 
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`Excluir ${subtask.title}`}
+        accessibilityLabel={`${t("Delete")} ${subtask.title}`}
         disabled={disabled}
         onPress={() => {
           onDelete(subtask);

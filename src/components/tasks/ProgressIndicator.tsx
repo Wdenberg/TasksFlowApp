@@ -1,3 +1,4 @@
+import { t, useLocale } from "@/i18n";
 import { useEffect, useRef } from "react";
 import { Animated, StyleSheet, Text, View } from "react-native";
 
@@ -9,12 +10,15 @@ import { fontWeights, typography } from "@/constants/typography";
 interface ProgressIndicatorProps {
   percentage: number;
   compact?: boolean;
+  onDark?: boolean;
 }
 
 export function ProgressIndicator({
   percentage,
   compact = false,
+  onDark = false,
 }: ProgressIndicatorProps): React.JSX.Element {
+  useLocale();
   const normalizedPercentage = Math.max(0, Math.min(100, percentage));
 
   const animatedValue = useRef(
@@ -37,9 +41,9 @@ export function ProgressIndicator({
   return (
     <View style={[styles.container, compact && styles.compactContainer]}>
       <View style={styles.header}>
-        <Text style={styles.label}>Progress</Text>
+        <Text style={[styles.label, onDark && styles.lightText]}>{t("Progress")}</Text>
 
-        <Text style={styles.percentage}>
+        <Text style={[styles.percentage, onDark && styles.lightText]}>
           {Math.round(normalizedPercentage)}%
         </Text>
       </View>
@@ -86,6 +90,8 @@ const styles = StyleSheet.create({
     fontWeight: fontWeights.bold,
   },
 
+  lightText: { color: colors.onSlate },
+
   track: {
     height: 6,
     overflow: "hidden",
@@ -96,6 +102,6 @@ const styles = StyleSheet.create({
   fill: {
     height: "100%",
     borderRadius: radius.pill,
-    backgroundColor: colors.primary,
+    backgroundColor: colors.accent,
   },
 });

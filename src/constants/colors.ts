@@ -1,32 +1,33 @@
+const ice = "#E6E9EE";
+const slate = "#2A3547";
+const cherry = "#F0284A";
+
 export const colors = {
-  background: "#F7F8FA",
-  surface: "#FFFFFF",
+  background: ice,
+  surface: "#F8F9FB",
+  primary: slate,
+  primarySoft: "#D5DCE6",
+  accent: cherry,
+  accentText: "#B41435",
 
-  primary: "#2563EB",
-  primaryDark: "#1D4ED8",
-  primarySoft: "#EFF6FF",
+  text: slate,
+  textSecondary: "#465469",
+  textTertiary: "#556479",
+  onSlate: ice,
+  tabSelected: "#FFFFFF18",
+  onSlateMuted: "#C7D0DE",
+  border: "#BBC5D2",
+  divider: "#D3DAE4",
+  overlay: "rgba(42, 53, 71, 0.48)",
 
-  accent: "#F59E0B",
-  accentSoft: "#FFFBEB",
-
-  text: "#111827",
-  textSecondary: "#6B7280",
-  textTertiary: "#9CA3AF",
-
-  border: "#E5E7EB",
-  divider: "#EEF0F3",
-
-  success: "#16A34A",
-  successSoft: "#F0FDF4",
-
-  warning: "#D97706",
-  warningSoft: "#FFFBEB",
-
-  danger: "#DC2626",
-  dangerSoft: "#FEF2F2",
+  success: "#315865",
+  successSoft: "#DDE9ED",
+  warning: "#714251",
+  warningSoft: "#F3E2E7",
+  danger: "#B41435",
+  dangerSoft: "#FDE6EB",
 
   white: "#FFFFFF",
   black: "#000000",
-
   transparent: "transparent",
 } as const;

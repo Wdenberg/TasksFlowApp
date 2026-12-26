@@ -1,3 +1,4 @@
+import { t, getLocale, useLocale } from "@/i18n";
 import { useEffect, useMemo } from "react";
 import {
   FlatList,
@@ -40,20 +41,20 @@ const getGreeting = (): string => {
   const hour = new Date().getHours();
 
   if (hour < 12) {
-    return "Good morning";
+    return t("Good morning");
   }
 
   if (hour < 18) {
-    return "Good afternoon";
+    return t("Good afternoon");
   }
 
-  return "Good evening";
+  return t("Good evening");
 };
 
 const formatToday = (): string => {
   const date = new Date();
 
-  return new Intl.DateTimeFormat("en-US", {
+  return new Intl.DateTimeFormat(getLocale(), {
     weekday: "long",
     day: "numeric",
     month: "long",
@@ -74,6 +75,7 @@ const getOverallProgress = (tasks: Task[]): number => {
 };
 
 export default function HomeScreen(): React.JSX.Element {
+  const locale = useLocale();
   const tasks = useTaskStore((state) => state.allTasks);
 
   const visibleTasks = useTaskStore(selectVisibleTasks);
@@ -84,6 +86,7 @@ export default function HomeScreen(): React.JSX.Element {
 
   const loadTasks = useTaskStore((state) => state.loadTasks);
 
+  const hasLoadedTasks = useTaskStore((state) => state.hasLoadedTasks);
   const isLoading = useTaskStore((state) => state.isLoading);
 
   const error = useTaskStore((state) => state.error);
@@ -92,9 +95,8 @@ export default function HomeScreen(): React.JSX.Element {
 
   const profile = useUserStore((state) => state.profile);
 
+  const profileLoading = useUserStore((state) => state.isLoading);
   const loadProfile = useUserStore((state) => state.loadProfile);
-
-  const isProfileLoading = useUserStore((state) => state.isLoading);
 
   useEffect(() => {
     if (!profile) {
@@ -103,32 +105,32 @@ export default function HomeScreen(): React.JSX.Element {
   }, [loadProfile, profile]);
 
   useEffect(() => {
-    if (tasks.length === 0) {
+    if (!hasLoadedTasks && !useTaskStore.getState().isLoading) {
       void loadTasks();
     }
-  }, [loadTasks, tasks.length]);
+  }, [loadTasks, hasLoadedTasks]);
 
   const overallProgress = useMemo(() => getOverallProgress(tasks), [tasks]);
 
   const currentFilterLabel = useMemo(() => {
     switch (periodFilter) {
       case "RECENTLY":
-        return "Recently";
+        return t("Recently");
 
       case "TODAY":
-        return "Today";
+        return t("Today");
 
       case "UPCOMING":
-        return "Upcoming";
+        return t("Upcoming");
 
       case "LATER":
-        return "Later";
+        return t("Later");
 
       case "ALL":
       default:
-        return "Tasks";
+        return t("Tasks");
     }
-  }, [periodFilter]);
+  }, [periodFilter, locale]);
 
   const handleRefresh = async (): Promise<void> => {
     await Promise.all([loadTasks(), loadProfile()]);
@@ -154,7 +156,7 @@ export default function HomeScreen(): React.JSX.Element {
           <Text style={styles.greeting}>{getGreeting()}</Text>
 
           <Text numberOfLines={1} style={styles.name}>
-            {profile?.name ?? "there"}
+            {profile?.name ?? "TaskFlow"}
           </Text>
 
           <Text style={styles.date}>{formatToday()}</Text>
@@ -168,11 +170,11 @@ export default function HomeScreen(): React.JSX.Element {
       </View>
 
       <View style={styles.sectionHeader}>
-        <Text style={styles.sectionTitle}>My Tasks</Text>
+        <Text style={styles.sectionTitle}>{t("My Tasks")}</Text>
 
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Create a new task"
+          accessibilityLabel={t("Create a new task")}
           onPress={handleCreateTask}
           style={({ pressed }) => [
             styles.addButton,
@@ -186,17 +188,17 @@ export default function HomeScreen(): React.JSX.Element {
       <TaskPeriodFilters selected={periodFilter} onChange={setPeriodFilter} />
 
       <View style={styles.statsRow}>
-        <TaskStatsCard value={stats.total} label="Tasks" accent="primary" />
+        <TaskStatsCard value={stats.total} label={t("Tasks")} accent="primary" />
 
         <TaskStatsCard
           value={stats.inProgress}
-          label="In Progress"
+          label={t("In Progress")}
           accent="accent"
         />
 
         <TaskStatsCard
           value={stats.completed}
-          label="Completed"
+          label={t("Completed")}
           accent="success"
         />
       </View>
@@ -206,10 +208,10 @@ export default function HomeScreen(): React.JSX.Element {
           <View style={styles.productivityText}>
             <Text style={styles.productivityEyebrow}>PRODUCTIVITY</Text>
 
-            <Text style={styles.productivityTitle}>Have a productive day</Text>
+            <Text style={styles.productivityTitle}>{t("Have a productive day")}</Text>
 
             <Text style={styles.productivityDescription}>
-              Keep moving forward, one task at a time.
+              {t("Keep moving forward, one task at a time.")}
             </Text>
           </View>
 
@@ -218,7 +220,7 @@ export default function HomeScreen(): React.JSX.Element {
           </View>
         </View>
 
-        <ProgressIndicator percentage={overallProgress} />
+        <ProgressIndicator percentage={overallProgress} onDark />
       </View>
 
       <View style={styles.tasksHeader}>
@@ -226,21 +228,15 @@ export default function HomeScreen(): React.JSX.Element {
           <Text style={styles.tasksTitle}>{currentFilterLabel}</Text>
 
           <Text style={styles.tasksSubtitle}>
-            {visibleTasks.length} {visibleTasks.length === 1 ? "task" : "tasks"}
+            {visibleTasks.length} {t(visibleTasks.length === 1 ? "task" : "tasks")}
           </Text>
         </View>
       </View>
     </View>
   );
 
-  if (isLoading && tasks.length === 0 && !isProfileLoading) {
-    return (
-      <View style={styles.screen}>
-        <View style={styles.loadingContent}>
-          <LoadingState />
-        </View>
-      </View>
-    );
+  if ((!hasLoadedTasks && (isLoading || !error)) || (!profile && profileLoading && !error)) {
+    return <LoadingState screen="home" />;
   }
 
   if (error && tasks.length === 0) {
@@ -267,9 +263,9 @@ export default function HomeScreen(): React.JSX.Element {
         ListHeaderComponent={header}
         ListEmptyComponent={
           <EmptyState
-            title="No tasks yet"
-            description="Create your first task and start organizing your day."
-            actionLabel="Create your first task"
+            title={t("No tasks yet")}
+            description={t("Create your first task and start organizing your day.")}
+            actionLabel={t("Create your first task")}
             onAction={handleCreateTask}
           />
         }
@@ -299,11 +295,6 @@ const styles = StyleSheet.create({
     flex: 1,
     marginTop: spacing.xxxl,
     backgroundColor: colors.background,
-  },
-
-  loadingContent: {
-    flex: 1,
-    justifyContent: "center",
   },
 
   listContent: {
@@ -385,7 +376,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     borderRadius: radius.pill,
-    backgroundColor: colors.text,
+    backgroundColor: colors.accent,
   },
 
   addButtonPressed: {
@@ -397,7 +388,7 @@ const styles = StyleSheet.create({
     marginTop: -2,
     color: colors.white,
     fontSize: typography.title,
-    fontWeight: fontWeights.regular,
+    fontWeight: fontWeights.bold,
   },
 
   statsRow: {
@@ -407,7 +398,7 @@ const styles = StyleSheet.create({
 
   productivityCard: {
     borderRadius: radius.xl,
-    backgroundColor: colors.text,
+    backgroundColor: colors.primary,
     padding: spacing.xl,
     gap: spacing.lg,
   },
@@ -423,7 +414,7 @@ const styles = StyleSheet.create({
   },
 
   productivityEyebrow: {
-    color: colors.primary,
+    color: colors.onSlateMuted,
     fontSize: typography.caption,
     fontWeight: fontWeights.bold,
     letterSpacing: 1,
@@ -438,7 +429,7 @@ const styles = StyleSheet.create({
 
   productivityDescription: {
     marginTop: spacing.xs,
-    color: "#D1D5DB",
+    color: colors.onSlate,
     fontSize: typography.caption,
     lineHeight: 18,
   },
@@ -449,7 +440,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     borderRadius: radius.pill,
-    backgroundColor: colors.surface,
+    borderWidth: 3,
+    borderColor: colors.accent,
+    backgroundColor: colors.onSlate,
   },
 
   progressValue: {

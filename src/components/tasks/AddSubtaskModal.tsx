@@ -1,3 +1,4 @@
+import { t, useLocale } from "@/i18n";
 import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
@@ -34,6 +35,7 @@ export function AddSubtaskModal({
   onClose,
   onSubmit,
 }: AddSubtaskModalProps): React.JSX.Element {
+  useLocale();
   const [title, setTitle] = useState("");
   const [titleError, setTitleError] = useState<string | undefined>();
 
@@ -89,12 +91,12 @@ export function AddSubtaskModal({
               <View>
                 <Text style={styles.eyebrow}>SUBTASK</Text>
 
-                <Text style={styles.title}>Add a subtask</Text>
+                <Text style={styles.title}>{t("Add a subtask")}</Text>
               </View>
 
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel="Close"
+                accessibilityLabel={t("Close")}
                 disabled={loading}
                 onPress={handleClose}
                 style={styles.closeButton}
@@ -110,19 +112,19 @@ export function AddSubtaskModal({
             ) : null}
 
             <TextInput
-              label="Title"
+              label={t("Title")}
               value={title}
               onChangeText={(value) => {
                 setTitle(value);
                 setTitleError(undefined);
               }}
-              placeholder="What is the next step?"
+              placeholder={t("What is the next step?")}
               error={titleError}
               editable={!loading}
               autoCapitalize="sentences"
             />
 
-            <Text style={styles.hint}>Use between 3 and 100 characters.</Text>
+            <Text style={styles.hint}>{t("Use between 3 and 100 characters.")}</Text>
 
             <Pressable
               accessibilityRole="button"
@@ -143,7 +145,7 @@ export function AddSubtaskModal({
               {loading ? (
                 <ActivityIndicator color={colors.white} />
               ) : (
-                <Text style={styles.submitText}>Add Subtask</Text>
+                <Text style={styles.submitText}>{t("Add Subtask")}</Text>
               )}
             </Pressable>
           </Pressable>
@@ -157,7 +159,7 @@ const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
     justifyContent: "flex-end",
-    backgroundColor: "rgba(0, 0, 0, 0.28)",
+    backgroundColor: colors.overlay,
   },
 
   backdropPressable: {
@@ -246,13 +248,13 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     marginTop: spacing.sm,
     borderRadius: radius.lg,
-    backgroundColor: colors.primary,
+    backgroundColor: colors.accent,
   },
 
   submitText: {
     color: colors.white,
-    fontSize: typography.body,
-    fontWeight: fontWeights.semibold,
+    fontSize: typography.titleSmall,
+    fontWeight: fontWeights.bold,
   },
 
   pressed: {

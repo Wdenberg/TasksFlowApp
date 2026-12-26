@@ -1,3 +1,4 @@
+import { t, useLocale } from "@/i18n";
 import { useEffect, useMemo } from "react";
 import { FlatList, RefreshControl, StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
@@ -18,9 +19,8 @@ import { selectVisibleTasks, useTaskStore } from "@/stores/task.store";
 
 import type { Task, TaskPriority, TaskStatus } from "@/types/task";
 
-import { TaskCardSkeleton } from "@/components/tasks/TaskCardSkeleton";
-
 export default function TasksScreen(): React.JSX.Element {
+  useLocale();
   const visibleTasks = useTaskStore(selectVisibleTasks);
 
   const allTasks = useTaskStore((state) => state.allTasks);
@@ -29,6 +29,7 @@ export default function TasksScreen(): React.JSX.Element {
 
   const serverFilter = useTaskStore((state) => state.serverFilter);
 
+  const hasLoadedTasks = useTaskStore((state) => state.hasLoadedTasks);
   const isLoading = useTaskStore((state) => state.isLoading);
 
   const error = useTaskStore((state) => state.error);
@@ -44,10 +45,10 @@ export default function TasksScreen(): React.JSX.Element {
   const setPeriodFilter = useTaskStore((state) => state.setPeriodFilter);
 
   useEffect(() => {
-    if (allTasks.length === 0) {
+    if (!hasLoadedTasks && !useTaskStore.getState().isLoading) {
       void loadTasks();
     }
-  }, [allTasks.length, loadTasks]);
+  }, [hasLoadedTasks, loadTasks]);
 
   const serverFilterKind = useMemo(() => {
     if (serverFilter.type === "STATUS") {
@@ -86,18 +87,8 @@ export default function TasksScreen(): React.JSX.Element {
     });
   };
 
-  if (isLoading && allTasks.length === 0) {
-    return (
-      <View style={styles.screen}>
-        <FlatList
-          data={[1, 2, 3]}
-          keyExtractor={(item) => String(item)}
-          renderItem={() => <TaskCardSkeleton />}
-          ItemSeparatorComponent={() => <View style={styles.separator} />}
-          contentContainerStyle={styles.content}
-        />
-      </View>
-    );
+  if (!hasLoadedTasks && (isLoading || !error)) {
+    return <LoadingState screen="tasks" />;
   }
 
   if (error && allTasks.length === 0) {
@@ -124,11 +115,11 @@ export default function TasksScreen(): React.JSX.Element {
         ListHeaderComponent={
           <View style={styles.header}>
             <View>
-              <Text style={styles.title}>Tasks</Text>
+              <Text style={styles.title}>{t("Tasks")}</Text>
 
               <Text style={styles.subtitle}>
                 {visibleTasks.length}{" "}
-                {visibleTasks.length === 1 ? "task" : "tasks"} visible
+                {t(visibleTasks.length === 1 ? "visible task" : "visible tasks")}
               </Text>
             </View>
 
@@ -139,7 +130,7 @@ export default function TasksScreen(): React.JSX.Element {
               }}
               style={styles.add}
             >
-              + New
+              {t("+ New")}
             </Text>
 
             <View style={styles.filters}>
@@ -158,7 +149,7 @@ export default function TasksScreen(): React.JSX.Element {
                 }}
               />
 
-              <Text style={styles.periodTitle}>Time</Text>
+              <Text style={styles.periodTitle}>{t("Time")}</Text>
 
               <TaskPeriodFilters
                 selected={periodFilter}
@@ -169,9 +160,9 @@ export default function TasksScreen(): React.JSX.Element {
         }
         ListEmptyComponent={
           <EmptyState
-            title="No tasks found"
-            description="Try another filter or create a new task."
-            actionLabel="Create task"
+            title={t("No tasks found")}
+            description={t("Try another filter or create a new task.")}
+            actionLabel={t("Create task")}
             onAction={() => {
               router.push("/tasks/create");
             }}
@@ -226,7 +217,7 @@ const styles = StyleSheet.create({
   add: {
     alignSelf: "flex-start",
     marginTop: spacing.lg,
-    color: colors.primary,
+    color: colors.accentText,
     fontSize: typography.bodySmall,
     fontWeight: fontWeights.bold,
   },

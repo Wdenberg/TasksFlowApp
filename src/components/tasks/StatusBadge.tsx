@@ -1,3 +1,4 @@
+import { t, useLocale, type Message } from "@/i18n";
 import { StyleSheet, Text, View } from "react-native";
 
 import { colors } from "@/constants/colors";
@@ -11,14 +12,15 @@ interface StatusBadgeProps {
   status: TaskStatus;
 }
 
-const STATUS_LABELS: Record<TaskStatus, string> = {
+const STATUS_LABELS: Record<TaskStatus, Message> = {
   PENDING: "Pending",
   IN_PROGRESS: "In Progress",
-  COMPLETED: "Completed",
+  COMPLETED: "Completed task",
   CANCELLED: "Cancelled",
 };
 
 export function StatusBadge({ status }: StatusBadgeProps): React.JSX.Element {
+  useLocale();
   const palette = getStatusPalette(status);
 
   return (
@@ -47,7 +49,7 @@ export function StatusBadge({ status }: StatusBadgeProps): React.JSX.Element {
           },
         ]}
       >
-        {STATUS_LABELS[status]}
+        {t(STATUS_LABELS[status])}
       </Text>
     </View>
   );

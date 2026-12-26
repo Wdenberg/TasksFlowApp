@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 export interface ValidationResult {
   isValid: boolean;
   message?: string;
@@ -14,14 +15,14 @@ export const validateTaskTitle = (title: string): ValidationResult => {
   if (value.length < 3) {
     return {
       isValid: false,
-      message: "O título deve ter pelo menos 3 caracteres.",
+      message: t("The title must be at least 3 characters long."),
     };
   }
 
   if (value.length > 100) {
     return {
       isValid: false,
-      message: "O título deve ter no máximo 100 caracteres.",
+      message: t("The title cannot exceed 100 characters."),
     };
   }
 
@@ -36,7 +37,7 @@ export const validateTaskDescription = (
   if (description.length > 500) {
     return {
       isValid: false,
-      message: "A descrição deve ter no máximo 500 caracteres.",
+      message: t("The description cannot exceed 500 characters."),
     };
   }
 
@@ -51,14 +52,14 @@ export const validateSubtaskTitle = (title: string): ValidationResult => {
   if (value.length < 3) {
     return {
       isValid: false,
-      message: "O título da subtarefa deve ter pelo menos 3 caracteres.",
+      message: t("The subtask title must be at least 3 characters long."),
     };
   }
 
   if (value.length > 100) {
     return {
       isValid: false,
-      message: "O título da subtarefa deve ter no máximo 100 caracteres.",
+      message: t("The subtask title cannot exceed 100 characters."),
     };
   }
 
@@ -71,7 +72,7 @@ export const validatePassword = (password: string): ValidationResult => {
   if (password.length < 8) {
     return {
       isValid: false,
-      message: "A senha deve ter pelo menos 8 caracteres.",
+      message: t("The password must be at least 8 characters long."),
     };
   }
 
@@ -84,7 +85,7 @@ export const validateEmail = (email: string): ValidationResult => {
   if (!isValidEmail(email)) {
     return {
       isValid: false,
-      message: "Digite um e-mail válido.",
+      message: t("Enter a valid email address."),
     };
   }
 
@@ -99,7 +100,7 @@ export const validateDueDate = (dueDate: string): ValidationResult => {
   if (Number.isNaN(timestamp)) {
     return {
       isValid: false,
-      message: "A data de vencimento é inválida.",
+      message: t("The due date is invalid."),
     };
   }
 
@@ -115,7 +116,7 @@ export const validateRequiredText = (
   if (!value.trim()) {
     return {
       isValid: false,
-      message: `${fieldName} é obrigatório.`,
+      message: `${fieldName} ${t("is required.")}`,
     };
   }
 

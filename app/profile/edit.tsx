@@ -1,3 +1,5 @@
+import { LoadingState } from "@/components/ui/LoadingState";
+import { t, useLocale } from "@/i18n";
 import { useEffect, useState } from "react";
 import {
   KeyboardAvoidingView,
@@ -7,7 +9,7 @@ import {
   Text,
   View,
 } from "react-native";
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 
 import { colors } from "@/constants/colors";
 import { radius } from "@/constants/radius";
@@ -17,11 +19,20 @@ import { fontWeights, typography } from "@/constants/typography";
 import { PrimaryButton } from "@/components/ui/PrimaryButton";
 import { TextInput } from "@/components/ui/TextInput";
 
+import { useAuthStore } from "@/stores/auth.store";
+import { useFeedbackStore } from "@/stores/feedback.store";
 import { useUserStore } from "@/stores/user.store";
 
 import { validateEmail, validatePassword } from "@/utils/validation";
 
 export default function EditProfileScreen(): React.JSX.Element {
+  useLocale();
+  const { mode } = useLocalSearchParams<{ mode?: string }>();
+  const changingPassword = mode === "password";
+  const logout = useAuthStore((state) => state.logout);
+  const showFeedback = useFeedbackStore((state) => state.show);
+  const [confirmation, setConfirmation] = useState("");
+  const [confirmationError, setConfirmationError] = useState<string>();
   const profile = useUserStore((state) => state.profile);
 
   const loadProfile = useUserStore((state) => state.loadProfile);
@@ -68,62 +79,54 @@ export default function EditProfileScreen(): React.JSX.Element {
     setEmailError(undefined);
     setPasswordError(undefined);
 
-    let hasError = false;
+    setConfirmationError(undefined);
+    if (!profile || isUpdating) return;
 
-    const normalizedName = name.trim();
+    if (changingPassword) {
+      const validation = validatePassword(password);
+      if (!password.trim() || !validation.isValid) {
+        setPasswordError(validation.message ?? t("Enter a new password."));
+        return;
+      }
+      if (confirmation !== password) {
+        setConfirmationError(t("Passwords do not match."));
+        return;
+      }
 
-    if (!normalizedName) {
-      setNameError("Informe seu nome.");
-      hasError = true;
-    }
-
-    const emailValidation = validateEmail(email);
-
-    if (!emailValidation.isValid) {
-      setEmailError(emailValidation.message);
-      hasError = true;
-    }
-
-    /*
-     * A API define password como string no request.
-     * Para evitar enviar uma senha vazia ou inválida,
-     * exigimos no mínimo 8 caracteres.
-     */
-    const passwordValidation = validatePassword(password);
-
-    if (!passwordValidation.isValid) {
-      setPasswordError(passwordValidation.message);
-      hasError = true;
-    }
-
-    if (hasError) {
+      const success = await updateProfile({
+        name: profile.name,
+        email: profile.email,
+        password,
+      });
+      if (success) {
+        setPassword("");
+        setConfirmation("");
+        await logout();
+        showFeedback(t("Password changed. Sign in again."));
+      }
       return;
     }
 
-    const success = await updateProfile({
-      name: normalizedName,
-      email: email.trim(),
-      password,
-    });
+    const validation = validateEmail(email.trim());
+    if (!name.trim()) setNameError(t("Enter your name."));
+    if (!validation.isValid) setEmailError(validation.message);
+    if (!name.trim() || !validation.isValid) return;
 
-    if (success) {
+    if (await updateProfile({ name: name.trim(), email: email.trim() })) {
+      showFeedback(t("Profile updated."));
       router.back();
     }
   };
 
-  if (isLoading && !profile) {
-    return (
-      <View style={styles.centered}>
-        <Text style={styles.loadingText}>Loading profile...</Text>
-      </View>
-    );
+  if (!profile && (isLoading || !error)) {
+    return <LoadingState screen="profileForm" />;
   }
 
   if (!profile) {
     return (
       <View style={styles.centered}>
         <Text style={styles.errorText}>
-          Não foi possível carregar seu perfil.
+          {t("Could not load your profile.")}
         </Text>
       </View>
     );
@@ -140,18 +143,22 @@ export default function EditProfileScreen(): React.JSX.Element {
         contentContainerStyle={styles.content}
       >
         <View style={styles.header}>
-          <View>
-            <Text style={styles.eyebrow}>PROFILE</Text>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.eyebrow}>{t("Profile").toUpperCase()}</Text>
 
-            <Text style={styles.title}>Edit profile</Text>
+            <Text style={styles.title}>{changingPassword ? t("Change password") : t("Edit profile")}</Text>
 
             <Text style={styles.subtitle}>
-              Keep your TaskFlow account information up to date.
+              {changingPassword
+                ? t("Changing your password signs you out on all devices.")
+                : t("Keep your TaskFlow account information up to date.")}
             </Text>
           </View>
 
           <Text
             accessibilityRole="button"
+            accessibilityLabel={t("Close")}
+            disabled={isUpdating}
             onPress={() => {
               router.back();
             }}
@@ -168,51 +175,59 @@ export default function EditProfileScreen(): React.JSX.Element {
         ) : null}
 
         <View style={styles.form}>
-          <TextInput
-            label="Name"
-            value={name}
-            onChangeText={setName}
-            placeholder="Your name"
-            autoCapitalize="words"
-            autoComplete="name"
-            editable={!isUpdating}
-            error={nameError}
-          />
+          {changingPassword ? (
+            <>
+              <TextInput
+                label={t("New password")}
+                value={password}
+                onChangeText={setPassword}
+                placeholder={t("Minimum 8 characters")}
+                secureTextEntry
+                autoCapitalize="none"
+                autoComplete="new-password"
+                editable={!isUpdating}
+                error={passwordError}
+              />
+              <TextInput
+                label={t("Confirm new password")}
+                value={confirmation}
+                onChangeText={setConfirmation}
+                secureTextEntry
+                autoCapitalize="none"
+                autoComplete="new-password"
+                editable={!isUpdating}
+                error={confirmationError}
+              />
+            </>
+          ) : (
+            <>
+              <TextInput
+                label={t("Name")}
+                value={name}
+                onChangeText={setName}
+                placeholder={t("Your name")}
+                autoCapitalize="words"
+                autoComplete="name"
+                editable={!isUpdating}
+                error={nameError}
+              />
 
-          <TextInput
-            label="Email"
-            value={email}
-            onChangeText={setEmail}
-            placeholder="you@example.com"
-            keyboardType="email-address"
-            autoCapitalize="none"
-            autoComplete="email"
-            editable={!isUpdating}
-            error={emailError}
-          />
-
-          <View style={styles.passwordSection}>
-            <Text style={styles.sectionTitle}>Change password</Text>
-
-            <Text style={styles.sectionDescription}>
-              Enter your password to save the profile changes.
-            </Text>
-
-            <TextInput
-              label="Password"
-              value={password}
-              onChangeText={setPassword}
-              placeholder="Minimum 8 characters"
-              secureTextEntry
-              autoCapitalize="none"
-              autoComplete="password"
-              editable={!isUpdating}
-              error={passwordError}
-            />
-          </View>
+              <TextInput
+                label={t("Email")}
+                value={email}
+                onChangeText={setEmail}
+                placeholder={t("you@example.com")}
+                keyboardType="email-address"
+                autoCapitalize="none"
+                autoComplete="email"
+                editable={!isUpdating}
+                error={emailError}
+              />
+            </>
+          )}
 
           <PrimaryButton
-            label="Save Changes"
+            label={changingPassword ? t("Change password") : t("Save Changes")}
             onPress={() => {
               void handleUpdate();
             }}
@@ -237,11 +252,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     padding: spacing.xxl,
     backgroundColor: colors.background,
-  },
-
-  loadingText: {
-    color: colors.textSecondary,
-    fontSize: typography.body,
   },
 
   errorText: {
@@ -311,21 +321,5 @@ const styles = StyleSheet.create({
 
   form: {
     gap: spacing.xl,
-  },
-
-  passwordSection: {
-    gap: spacing.sm,
-  },
-
-  sectionTitle: {
-    color: colors.text,
-    fontSize: typography.body,
-    fontWeight: fontWeights.bold,
-  },
-
-  sectionDescription: {
-    color: colors.textSecondary,
-    fontSize: typography.caption,
-    lineHeight: 18,
   },
 });

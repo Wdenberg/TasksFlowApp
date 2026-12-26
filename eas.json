@@ -9,6 +9,11 @@
       "distribution": "internal"
     },
     "preview": {
+      "autoIncrement": true,
+      "env": {
+        "EXPO_PUBLIC_API_URL": "http://192.168.1.6:8080",
+        "EXPO_PUBLIC_API_VPN_URL": "http://100.77.212.18:8080"
+      },
       "distribution": "internal",
       "android": {
         "buildType": "apk"

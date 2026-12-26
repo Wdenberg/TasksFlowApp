@@ -1,3 +1,6 @@
+import { LoadingState } from "@/components/ui/LoadingState";
+import { localDueDate } from "@/utils/date";
+import { t, useLocale } from "@/i18n";
 import { useEffect, useState } from "react";
 import {
   KeyboardAvoidingView,
@@ -32,11 +35,14 @@ import {
 } from "@/utils/validation";
 
 export default function EditTaskScreen(): React.JSX.Element {
+  useLocale();
   const { id } = useLocalSearchParams<{
     id: string;
   }>();
 
-  const task = useTaskStore((state) => state.selectedTask);
+  const task = useTaskStore((state) =>
+    state.selectedTask?.id === id ? state.selectedTask : null,
+  );
 
   const loadTask = useTaskStore((state) => state.loadTask);
 
@@ -107,7 +113,7 @@ export default function EditTaskScreen(): React.JSX.Element {
 
     const descriptionValidation = validateTaskDescription(description);
 
-    const dueDateValue = dueDate.toISOString();
+    const dueDateValue = localDueDate(dueDate);
 
     const dueDateValidation = validateDueDate(dueDateValue);
 
@@ -145,18 +151,14 @@ export default function EditTaskScreen(): React.JSX.Element {
     }
   };
 
-  if (isLoading && !task) {
-    return (
-      <View style={styles.centered}>
-        <Text style={styles.loadingText}>Loading task...</Text>
-      </View>
-    );
+  if (id && !initialized && (task || isLoading || !error)) {
+    return <LoadingState screen="taskForm" />;
   }
 
   if (!task) {
     return (
       <View style={styles.centered}>
-        <Text style={styles.errorText}>{error ?? "Task not found."}</Text>
+        <Text style={styles.errorText}>{error ?? t("Task not found.")}</Text>
       </View>
     );
   }
@@ -173,9 +175,9 @@ export default function EditTaskScreen(): React.JSX.Element {
       >
         <View style={styles.header}>
           <View>
-            <Text style={styles.eyebrow}>EDIT TASK</Text>
+            <Text style={styles.eyebrow}>{t("EDIT TASK")}</Text>
 
-            <Text style={styles.title}>Update your task</Text>
+            <Text style={styles.title}>{t("Update your task")}</Text>
           </View>
 
           <Text
@@ -197,25 +199,25 @@ export default function EditTaskScreen(): React.JSX.Element {
 
         <View style={styles.form}>
           <TextInput
-            label="Task title"
+            label={t("Task title")}
             value={title}
             onChangeText={setTitle}
-            placeholder="What needs to be done?"
+            placeholder={t("What needs to be done?")}
             error={titleError}
             editable={!isMutating}
           />
 
           <View style={styles.descriptionHeader}>
-            <Text style={styles.label}>Description</Text>
+            <Text style={styles.label}>{t("Description")}</Text>
 
             <Text style={styles.characterCount}>{description.length}/500</Text>
           </View>
 
           <TextInput
-            label="Description"
+            label={t("Description")}
             value={description}
             onChangeText={setDescription}
-            placeholder="Add some context..."
+            placeholder={t("Add some context...")}
             error={descriptionError}
             editable={!isMutating}
             multiline
@@ -223,7 +225,7 @@ export default function EditTaskScreen(): React.JSX.Element {
           />
 
           <View style={styles.section}>
-            <Text style={styles.label}>Status</Text>
+            <Text style={styles.label}>{t("Status")}</Text>
 
             <StatusSelector
               value={status}
@@ -233,7 +235,7 @@ export default function EditTaskScreen(): React.JSX.Element {
           </View>
 
           <View style={styles.section}>
-            <Text style={styles.label}>Priority</Text>
+            <Text style={styles.label}>{t("Priority")}</Text>
 
             <PrioritySelector
               value={priority}
@@ -243,7 +245,7 @@ export default function EditTaskScreen(): React.JSX.Element {
           </View>
 
           <View style={styles.section}>
-            <Text style={styles.label}>Due date</Text>
+            <Text style={styles.label}>{t("Due date")}</Text>
 
             <DatePicker
               value={dueDate}
@@ -254,7 +256,7 @@ export default function EditTaskScreen(): React.JSX.Element {
           </View>
 
           <PrimaryButton
-            label="Save Changes"
+            label={t("Save Changes")}
             onPress={() => {
               void handleUpdate();
             }}
@@ -279,11 +281,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     padding: spacing.xxl,
     backgroundColor: colors.background,
-  },
-
-  loadingText: {
-    color: colors.textSecondary,
-    fontSize: typography.body,
   },
 
   errorText: {

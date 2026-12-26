@@ -1,3 +1,4 @@
+import { withWriting } from "@/utils/writing";
 import { create } from "zustand";
 
 import { taskService } from "@/services/task.service";
@@ -21,14 +22,15 @@ interface TaskState {
   selectedTask: Task | null;
 
   isLoading: boolean;
-  isRefreshing: boolean;
+  hasLoadedTasks: boolean;
+  hasTaskSnapshot: boolean;
   isMutating: boolean;
   error: string | null;
 
   periodFilter: TaskPeriodFilter;
   serverFilter: TaskServerFilter;
 
-  loadTasks: () => Promise<boolean>;
+  loadTasks: (keepFilter?: boolean) => Promise<boolean>;
   loadTask: (id: string) => Promise<boolean>;
 
   loadTasksByStatus: (status: TaskStatus) => Promise<boolean>;
@@ -68,7 +70,8 @@ export const useTaskStore = create<TaskState>((set, get) => ({
   selectedTask: null,
 
   isLoading: false,
-  isRefreshing: false,
+  hasLoadedTasks: false,
+  hasTaskSnapshot: false,
   isMutating: false,
   error: null,
 
@@ -77,21 +80,25 @@ export const useTaskStore = create<TaskState>((set, get) => ({
     type: "NONE",
   },
 
-  loadTasks: async (): Promise<boolean> => {
+  loadTasks: async (keepFilter = false): Promise<boolean> => {
     try {
       set({
         isLoading: true,
         error: null,
-        serverFilter: {
-          type: "NONE",
-        },
+        serverFilter: keepFilter ? get().serverFilter : { type: "NONE" },
       });
 
       const tasks = await taskService.getTasks();
 
+      const filter = get().serverFilter;
       set({
+        hasTaskSnapshot: true,
         allTasks: tasks,
-        filteredTasks: tasks,
+        filteredTasks: filter.type === "STATUS"
+          ? tasks.filter((task) => task.status === filter.value)
+          : filter.type === "PRIORITY"
+            ? tasks.filter((task) => task.priority === filter.value)
+            : tasks,
       });
 
       return true;
@@ -105,6 +112,7 @@ export const useTaskStore = create<TaskState>((set, get) => ({
       return false;
     } finally {
       set({
+        hasLoadedTasks: true,
         isLoading: false,
       });
     }
@@ -227,9 +235,7 @@ export const useTaskStore = create<TaskState>((set, get) => ({
         error: null,
       });
 
-      await taskService.createTask(data);
-
-      await get().loadTasks();
+      await withWriting(taskService.createTask(data).then(() => get().loadTasks()));
 
       return true;
     } catch (error: unknown) {
@@ -294,13 +300,11 @@ export const useTaskStore = create<TaskState>((set, get) => ({
         error: null,
       });
 
-      await taskService.deleteTask(id);
+      await withWriting(taskService.deleteTask(id).then(() => get().loadTasks()));
 
       set((state) => ({
         selectedTask: state.selectedTask?.id === id ? null : state.selectedTask,
       }));
-
-      await get().loadTasks();
 
       return true;
     } catch (error: unknown) {
@@ -328,9 +332,9 @@ export const useTaskStore = create<TaskState>((set, get) => ({
         error: null,
       });
 
-      await taskService.completeTask(id);
-
-      const refreshedTask = await taskService.getTaskById(id);
+      const refreshedTask = await withWriting(
+        taskService.completeTask(id).then(() => taskService.getTaskById(id)),
+      );
 
       set((state) => ({
         selectedTask:
@@ -480,6 +484,8 @@ export const useTaskStore = create<TaskState>((set, get) => ({
 
   clearTasks: (): void => {
     set({
+      hasLoadedTasks: false,
+      hasTaskSnapshot: false,
       allTasks: [],
       filteredTasks: [],
       selectedTask: null,

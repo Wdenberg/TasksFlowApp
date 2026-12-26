@@ -1,5 +1,10 @@
+import * as SplashScreen from "expo-splash-screen";
+import { useTaskReminders } from "@/hooks/useTaskReminders";
+import { LaunchSplash } from "@/components/ui/LaunchSplash";
+import { t, useLocale } from "@/i18n";
 import { useEffect } from "react";
-import { ActivityIndicator, StyleSheet, View } from "react-native";
+import { SessionLoading } from "@/components/ui/SessionLoading";
+import { StyleSheet, View } from "react-native";
 import { Stack, type ErrorBoundaryProps } from "expo-router";
 
 import { colors } from "@/constants/colors";
@@ -16,6 +21,8 @@ import { router } from "expo-router";
 
 import { FeedbackOverlay } from "@/components/ui/FeedbackOverlay";
 
+void SplashScreen.preventAutoHideAsync();
+
 export const unstable_settings = {
   initialRouteName: "index",
 };
@@ -24,6 +31,7 @@ export function ErrorBoundary({
   error,
   retry,
 }: ErrorBoundaryProps): React.JSX.Element {
+  useLocale();
   return (
     <View style={styles.errorContainer}>
       <View style={styles.errorIcon}>
@@ -36,7 +44,7 @@ export function ErrorBoundary({
 
       <View style={styles.errorActions}>
         <PressableErrorAction
-          label="Try again"
+          label={t("Try again")}
           onPress={() => {
             void retry();
           }}
@@ -44,7 +52,7 @@ export function ErrorBoundary({
         />
 
         <PressableErrorAction
-          label="Go home"
+          label={t("Go home")}
           onPress={() => {
             router.replace("/");
           }}
@@ -59,7 +67,8 @@ function TextErrorIcon(): React.JSX.Element {
 }
 
 function TextErrorTitle(): React.JSX.Element {
-  return <Text style={styles.errorTitle}>Something went wrong</Text>;
+  useLocale();
+  return <Text style={styles.errorTitle}>{t("Something went wrong")}</Text>;
 }
 
 interface TextErrorDescriptionProps {
@@ -69,9 +78,10 @@ interface TextErrorDescriptionProps {
 function TextErrorDescription({
   message,
 }: TextErrorDescriptionProps): React.JSX.Element {
+  useLocale();
   return (
     <Text style={styles.errorDescription}>
-      {message || "The screen could not be loaded. Please try again."}
+      {message || t("The screen could not be loaded. Please try again.")}
     </Text>
   );
 }
@@ -106,6 +116,7 @@ function PressableErrorAction({
 }
 
 export default function RootLayout(): React.JSX.Element {
+  useTaskReminders();
   const initialize = useAuthStore((state) => state.initialize);
 
   const handleSessionExpired = useAuthStore(
@@ -133,36 +144,33 @@ export default function RootLayout(): React.JSX.Element {
     }
   }, [isAuthenticated]);
 
-  if (isHydrating) {
-    return (
-      <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color={colors.primary} />
-      </View>
-    );
-  }
-
   return (
     <View style={styles.root}>
-      <Stack
-        screenOptions={{
-          headerShown: false,
-          contentStyle: {
-            backgroundColor: colors.background,
-          },
-        }}
-      >
-        <Stack.Screen name="index" />
+      {!isHydrating && (
+        <Stack
+          screenOptions={{
+            headerShown: false,
+            contentStyle: {
+              backgroundColor: colors.background,
+            },
+          }}
+        >
+          <Stack.Screen name="index" />
 
-        <Stack.Protected guard={!isAuthenticated}>
-          <Stack.Screen name="(auth)" />
-        </Stack.Protected>
+          <Stack.Protected guard={!isAuthenticated}>
+            <Stack.Screen name="(auth)" />
+          </Stack.Protected>
 
-        <Stack.Protected guard={isAuthenticated}>
-          <Stack.Screen name="(tabs)" />
-        </Stack.Protected>
-      </Stack>
+          <Stack.Protected guard={isAuthenticated}>
+            <Stack.Screen name="(tabs)" />
+            <Stack.Screen name="profile/edit" />
+          </Stack.Protected>
+        </Stack>
+      )}
+      <SessionLoading />
 
       <FeedbackOverlay />
+      <LaunchSplash />
     </View>
   );
 }
@@ -170,12 +178,6 @@ export default function RootLayout(): React.JSX.Element {
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-  },
-
-  loadingContainer: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
     backgroundColor: colors.background,
   },
 

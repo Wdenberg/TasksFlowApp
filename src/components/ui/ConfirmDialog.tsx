@@ -1,3 +1,5 @@
+import { PencilWriting } from "./PencilWriting";
+import { t, useLocale } from "@/i18n";
 import { Modal, Pressable, StyleSheet, Text, View } from "react-native";
 
 import { colors } from "@/constants/colors";
@@ -10,6 +12,7 @@ interface ConfirmDialogProps {
   title: string;
   message: string;
   confirmLabel?: string;
+  writingLabel?: string;
   cancelLabel?: string;
   destructive?: boolean;
   loading?: boolean;
@@ -21,13 +24,15 @@ export function ConfirmDialog({
   visible,
   title,
   message,
-  confirmLabel = "Confirm",
-  cancelLabel = "Cancel",
+  confirmLabel = t("Confirm"),
+  writingLabel,
+  cancelLabel = t("Cancel"),
   destructive = false,
   loading = false,
   onConfirm,
   onCancel,
 }: ConfirmDialogProps): React.JSX.Element {
+  useLocale();
   return (
     <Modal
       visible={visible}
@@ -57,6 +62,7 @@ export function ConfirmDialog({
 
             <Pressable
               accessibilityRole="button"
+              accessibilityLabel={loading ? writingLabel ?? t("Deleting...") : confirmLabel}
               accessibilityState={{
                 busy: loading,
                 disabled: loading,
@@ -67,12 +73,16 @@ export function ConfirmDialog({
                 styles.confirmButton,
                 destructive && styles.destructiveButton,
                 pressed && !loading && styles.pressed,
-                loading && styles.disabled,
+                loading && !writingLabel && styles.disabled,
               ]}
             >
-              <Text style={styles.confirmText}>
-                {loading ? "Deleting..." : confirmLabel}
-              </Text>
+              {loading && writingLabel ? (
+                <PencilWriting label={writingLabel} />
+              ) : (
+                <Text style={styles.confirmText}>
+                  {loading ? t("Deleting...") : confirmLabel}
+                </Text>
+              )}
             </Pressable>
           </View>
         </View>
@@ -86,7 +96,7 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "rgba(0, 0, 0, 0.28)",
+    backgroundColor: colors.overlay,
     padding: spacing.xxl,
   },
 
@@ -113,6 +123,7 @@ const styles = StyleSheet.create({
 
   actions: {
     flexDirection: "row",
+    flexWrap: "wrap",
     justifyContent: "flex-end",
     gap: spacing.sm,
     marginTop: spacing.xxl,

@@ -1,3 +1,4 @@
+import { t, useLocale } from "@/i18n";
 import { useEffect, useState } from "react";
 import {
   KeyboardAvoidingView,
@@ -22,6 +23,7 @@ import { useAuthStore } from "@/stores/auth.store";
 import { validateEmail, validatePassword } from "@/utils/validation";
 
 export default function RegisterScreen(): React.JSX.Element {
+  useLocale();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -55,7 +57,7 @@ export default function RegisterScreen(): React.JSX.Element {
     const normalizedName = name.trim();
 
     if (!normalizedName) {
-      setNameError("Informe seu nome.");
+      setNameError(t("Enter your name."));
       hasError = true;
     }
 
@@ -101,20 +103,20 @@ export default function RegisterScreen(): React.JSX.Element {
         <View style={styles.form}>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Voltar para login"
+            accessibilityLabel={t("Back to sign in")}
             onPress={() => {
               clearError();
               router.back();
             }}
           >
-            <Text style={styles.back}>← Back</Text>
+            <Text style={styles.back}>{t("← Back")}</Text>
           </Pressable>
 
           <View style={styles.heading}>
-            <Text style={styles.title}>Create your account</Text>
+            <Text style={styles.title}>{t("Create your account")}</Text>
 
             <Text style={styles.description}>
-              Start organizing your work with TaskFlow.
+              {t("Start organizing your work with TaskFlow.")}
             </Text>
           </View>
 
@@ -125,20 +127,20 @@ export default function RegisterScreen(): React.JSX.Element {
           ) : null}
 
           <TextInput
-            label="Name"
+            label={t("Name")}
             value={name}
             onChangeText={setName}
-            placeholder="Your name"
+            placeholder={t("Your name")}
             autoCapitalize="words"
             autoComplete="name"
             error={nameError}
           />
 
           <TextInput
-            label="Email"
+            label={t("Email")}
             value={email}
             onChangeText={setEmail}
-            placeholder="you@example.com"
+            placeholder={t("you@example.com")}
             keyboardType="email-address"
             autoCapitalize="none"
             autoComplete="email"
@@ -146,10 +148,10 @@ export default function RegisterScreen(): React.JSX.Element {
           />
 
           <TextInput
-            label="Password"
+            label={t("Password")}
             value={password}
             onChangeText={setPassword}
-            placeholder="Minimum 8 characters"
+            placeholder={t("Minimum 8 characters")}
             secureTextEntry
             autoCapitalize="none"
             autoComplete="password"
@@ -157,11 +159,11 @@ export default function RegisterScreen(): React.JSX.Element {
           />
 
           <Text style={styles.passwordHint}>
-            Your password must contain at least 8 characters.
+            {t("Your password must contain at least 8 characters.")}
           </Text>
 
           <PrimaryButton
-            label="Create account"
+            label={t("Create account")}
             onPress={() => {
               void handleRegister();
             }}
@@ -169,7 +171,7 @@ export default function RegisterScreen(): React.JSX.Element {
           />
 
           <View style={styles.loginRow}>
-            <Text style={styles.loginText}>Already have an account?</Text>
+            <Text style={styles.loginText}>{t("Already have an account?")}</Text>
 
             <Pressable
               accessibilityRole="link"
@@ -178,7 +180,7 @@ export default function RegisterScreen(): React.JSX.Element {
                 router.replace("/(auth)/login");
               }}
             >
-              <Text style={styles.loginLink}>Sign in</Text>
+              <Text style={styles.loginLink}>{t("Sign in")}</Text>
             </Pressable>
           </View>
         </View>
@@ -214,18 +216,24 @@ const styles = StyleSheet.create({
   },
 
   heading: {
+    backgroundColor: colors.primary,
+    borderRadius: radius.xl,
+    padding: spacing.xl,
+    width: "100%",
+    maxWidth: 440,
+    alignSelf: "center",
     gap: spacing.xs,
     marginBottom: spacing.sm,
   },
 
   title: {
-    color: colors.text,
+    color: colors.white,
     fontSize: typography.title,
     fontWeight: fontWeights.bold,
   },
 
   description: {
-    color: colors.textSecondary,
+    color: colors.onSlate,
     fontSize: typography.bodySmall,
     lineHeight: 20,
   },
@@ -263,7 +271,7 @@ const styles = StyleSheet.create({
   },
 
   loginLink: {
-    color: colors.primary,
+    color: colors.accentText,
     fontSize: typography.bodySmall,
     fontWeight: fontWeights.semibold,
   },
