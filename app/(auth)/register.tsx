@@ -2,7 +2,6 @@ import { t, useLocale } from "@/i18n";
 import { useEffect, useState } from "react";
 import {
   KeyboardAvoidingView,
-  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -92,7 +91,7 @@ export default function RegisterScreen(): React.JSX.Element {
 
   return (
     <KeyboardAvoidingView
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
+      behavior="padding"
       style={styles.container}
     >
       <ScrollView

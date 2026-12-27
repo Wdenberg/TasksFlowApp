@@ -2,7 +2,6 @@ import { t, useLocale } from "@/i18n";
 import { useState } from "react";
 import {
   KeyboardAvoidingView,
-  Platform,
   ScrollView,
   StyleSheet,
   Text,
@@ -115,7 +114,7 @@ export default function CreateTaskScreen(): React.JSX.Element {
   return (
     <KeyboardAvoidingView
       style={styles.screen}
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
+      behavior="padding"
     >
       <ScrollView
         keyboardShouldPersistTaps="handled"

@@ -3,7 +3,6 @@ import { t, useLocale } from "@/i18n";
 import { useEffect, useState } from "react";
 import {
   KeyboardAvoidingView,
-  Platform,
   ScrollView,
   StyleSheet,
   Text,
@@ -135,7 +134,7 @@ export default function EditProfileScreen(): React.JSX.Element {
   return (
     <KeyboardAvoidingView
       style={styles.screen}
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
+      behavior="padding"
     >
       <ScrollView
         keyboardShouldPersistTaps="handled"
